@@ -91,7 +91,7 @@ export const SalesStats: React.FC<SalesStatsProps> = ({ sales, books, isLoading,
                 type="button"
                 aria-pressed={period === preset}
                 onClick={() => selectPreset(preset)}
-                className="rounded-lg px-3 py-1 font-semibold text-slate-500 transition-colors hover:text-slate-900 aria-pressed:bg-white aria-pressed:text-emerald-800 aria-pressed:shadow-2xs"
+                className="rounded-lg px-3 py-1 font-semibold text-slate-500 touch-target transition-colors hover:text-slate-900 aria-pressed:bg-white aria-pressed:text-emerald-800 aria-pressed:shadow-2xs"
               >
                 {SALES_PERIOD_LABELS[preset]}
               </button>
@@ -149,7 +149,10 @@ export const SalesStats: React.FC<SalesStatsProps> = ({ sales, books, isLoading,
             {cards.map(card => (
               <div key={card.label} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
                 <dt className="text-[11px] font-semibold text-slate-500">{card.label}</dt>
-                <dd data-testid={card.testId} className="mt-1 text-2xl font-black text-slate-900 tabular-nums">
+                <dd
+                  data-testid={card.testId}
+                  className="mt-1 text-xl font-black text-slate-900 tabular-nums wrap-anywhere sm:text-2xl"
+                >
                   {isLoading ? <span className="text-slate-300">—</span> : card.value}
                 </dd>
                 <dd className="text-[11px] text-slate-500">{card.hint}</dd>
@@ -175,28 +178,67 @@ export const SalesStats: React.FC<SalesStatsProps> = ({ sales, books, isLoading,
                 Detalle ({stats.sales.length} {stats.sales.length === 1 ? 'línea' : 'líneas'})
               </h3>
               <div className="max-h-96 overflow-auto rounded-2xl border border-slate-100">
-                <table data-testid="sales-table" className="w-full text-left text-xs text-slate-600">
-                  <thead className="sticky top-0 border-b border-slate-100 bg-slate-50 text-[11px] font-semibold text-slate-500">
-                    <tr>
-                      <th className="px-4 py-2.5">Fecha de pago</th>
-                      <th className="px-4 py-2.5">Pedido</th>
-                      <th className="px-4 py-2.5">Libro</th>
-                      <th className="px-4 py-2.5">Comprador</th>
-                      <th className="px-4 py-2.5 text-center">Cant.</th>
-                      <th className="px-4 py-2.5 text-right">Subtotal</th>
+                <table
+                  role="table"
+                  data-testid="sales-table"
+                  className="stack-table w-full text-left text-xs text-slate-600"
+                >
+                  <thead
+                    role="rowgroup"
+                    className="sticky top-0 border-b border-slate-100 bg-slate-50 text-[11px] font-semibold text-slate-500"
+                  >
+                    <tr role="row">
+                      <th role="columnheader" className="px-4 py-2.5">
+                        Fecha de pago
+                      </th>
+                      <th role="columnheader" className="px-4 py-2.5">
+                        Pedido
+                      </th>
+                      <th role="columnheader" className="px-4 py-2.5">
+                        Libro
+                      </th>
+                      <th role="columnheader" className="px-4 py-2.5">
+                        Comprador
+                      </th>
+                      <th role="columnheader" className="px-4 py-2.5 text-center">
+                        Cant.
+                      </th>
+                      <th role="columnheader" className="px-4 py-2.5 text-right">
+                        Subtotal
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
+                  <tbody role="rowgroup" className="divide-y divide-slate-100 bg-white">
                     {stats.sales.map(sale => (
-                      <tr key={`${sale.orderId}-${sale.bookId}`}>
-                        <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-700">
+                      <tr role="row" key={`${sale.orderId}-${sale.bookId}`}>
+                        <td role="cell" className="whitespace-nowrap px-4 py-3 font-medium text-slate-700">
                           {formatDate(sale.paidAt)}
                         </td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-slate-500">{sale.orderId}</td>
-                        <td className="px-4 py-3 font-semibold text-slate-900">{sale.title}</td>
-                        <td className="px-4 py-3">{sale.buyerName}</td>
-                        <td className="px-4 py-3 text-center font-bold text-slate-800">{sale.quantity}</td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-emerald-700 tabular-nums">
+                        <td
+                          role="cell"
+                          data-label="Pedido"
+                          className="px-4 py-3 font-mono text-[11px] text-slate-500 max-md:wrap-anywhere"
+                        >
+                          {sale.orderId}
+                        </td>
+                        <td role="cell" data-label="Libro" className="px-4 py-3 font-semibold text-slate-900">
+                          {sale.title}
+                        </td>
+                        <td role="cell" data-label="Comprador" className="px-4 py-3">
+                          {sale.buyerName}
+                        </td>
+                        <td
+                          role="cell"
+                          data-label="Cantidad"
+                          className="px-4 py-3 text-center font-bold text-slate-800"
+                        >
+                          {sale.quantity}
+                        </td>
+                        <td
+                          role="cell"
+                          data-label="Subtotal"
+                          className="whitespace-nowrap px-4 py-3 text-right font-bold text-emerald-700 tabular-nums"
+                        >
                           {formatPrice(sale.subtotal)}
                         </td>
                       </tr>

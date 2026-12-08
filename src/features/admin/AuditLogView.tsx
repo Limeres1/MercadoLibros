@@ -35,7 +35,7 @@ export const AuditLogView: React.FC = () => {
         { includeMetadataChanges: true },
         snapshot => {
           setEntries(snapshot.docs.map(entry => entry.data()));
-          if (!snapshot.metadata.fromCache) setIsLoading(false);
+          if (!snapshot.metadata.fromCache || !navigator.onLine) setIsLoading(false);
         },
         caught => {
           setError(getErrorMessage(caught));
@@ -99,26 +99,45 @@ export const AuditLogView: React.FC = () => {
         </EmptyRow>
       ) : (
         <div className="max-h-[36rem] overflow-auto">
-          <table data-testid="audit-table" className="w-full text-left text-xs text-slate-700">
-            <thead className="sticky top-0 border-b border-slate-100 bg-slate-50 text-[11px] font-semibold text-slate-500">
-              <tr>
-                <th className="px-5 py-3">Fecha y hora</th>
-                <th className="px-5 py-3">Administrador</th>
-                <th className="px-5 py-3">Acción</th>
-                <th className="px-5 py-3">Sobre</th>
-                <th className="px-5 py-3">Motivo</th>
+          <table role="table" data-testid="audit-table" className="stack-table w-full text-left text-xs text-slate-700">
+            <thead
+              role="rowgroup"
+              className="sticky top-0 border-b border-slate-100 bg-slate-50 text-[11px] font-semibold text-slate-500"
+            >
+              <tr role="row">
+                <th role="columnheader" className="px-5 py-3">
+                  Fecha y hora
+                </th>
+                <th role="columnheader" className="px-5 py-3">
+                  Administrador
+                </th>
+                <th role="columnheader" className="px-5 py-3">
+                  Acción
+                </th>
+                <th role="columnheader" className="px-5 py-3">
+                  Sobre
+                </th>
+                <th role="columnheader" className="px-5 py-3">
+                  Motivo
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody role="rowgroup" className="divide-y divide-slate-100">
               {results.map(entry => {
                 const link = targetLink(entry);
                 const label = entry.targetLabel || entry.targetId;
                 return (
-                  <tr key={entry.id}>
-                    <td className="whitespace-nowrap px-5 py-3 tabular-nums">{formatDateTime(entry.createdAt)}</td>
-                    <td className="px-5 py-3 font-medium">{entry.adminName}</td>
-                    <td className="px-5 py-3 font-semibold text-slate-900">{AUDIT_ACTION_LABELS[entry.action]}</td>
-                    <td className="px-5 py-3">
+                  <tr role="row" key={entry.id}>
+                    <td role="cell" className="whitespace-nowrap px-5 py-3 tabular-nums">
+                      {formatDateTime(entry.createdAt)}
+                    </td>
+                    <td role="cell" data-label="Administrador" className="px-5 py-3 font-medium">
+                      {entry.adminName}
+                    </td>
+                    <td role="cell" data-label="Acción" className="px-5 py-3 font-semibold text-slate-900">
+                      {AUDIT_ACTION_LABELS[entry.action]}
+                    </td>
+                    <td role="cell" data-label="Sobre" className="px-5 py-3 max-md:wrap-anywhere">
                       {link ? (
                         <Link to={link} className="hover:underline">
                           {label}
@@ -127,7 +146,9 @@ export const AuditLogView: React.FC = () => {
                         label
                       )}
                     </td>
-                    <td className="max-w-sm px-5 py-3 text-slate-600">{entry.reason || '—'}</td>
+                    <td role="cell" data-label="Motivo" className="max-w-sm px-5 py-3 text-slate-600">
+                      {entry.reason || '—'}
+                    </td>
                   </tr>
                 );
               })}

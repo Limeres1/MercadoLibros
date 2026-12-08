@@ -13,7 +13,7 @@ interface CatalogFiltersPanelProps {
 }
 
 const fieldClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600/20';
+  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 touch-target focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600/20';
 
 const FORMAT_OPTIONS = [
   { value: '', label: 'Todos' },
@@ -33,7 +33,7 @@ export const CatalogFiltersPanel: React.FC<CatalogFiltersPanelProps> = ({ filter
               type="button"
               aria-pressed={isActive}
               onClick={() => onChange(CATALOG_PARAMS.condition, option.value)}
-              className={`rounded-lg border px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-600 ${
+              className={`rounded-lg border px-3 py-1.5 text-sm touch-target transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-600 ${
                 isActive
                   ? 'border-slate-900 bg-slate-900 font-semibold text-white'
                   : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'

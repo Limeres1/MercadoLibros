@@ -50,7 +50,7 @@ export const LibraryPage: React.FC = () => {
           </span>
           <button
             onClick={() => navigate(ROUTES.home)}
-            className="px-3.5 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold transition-colors"
+            className="px-3.5 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold touch-target transition-colors"
           >
             Explorar más libros
           </button>
@@ -137,7 +137,7 @@ export const LibraryPage: React.FC = () => {
                 <div className="flex items-center gap-2 pt-1">
                   <button
                     onClick={() => handleOpenReader(item)}
-                    className="flex-1 py-2.5 bg-amber-700 hover:bg-amber-800 active:scale-98 text-white rounded-xl text-xs font-bold shadow-xs flex items-center justify-center gap-2 transition-all"
+                    className="flex-1 py-2.5 touch-target bg-amber-700 hover:bg-amber-800 active:scale-98 text-white rounded-xl text-xs font-bold shadow-xs flex items-center justify-center gap-2 transition-all"
                   >
                     <BookOpen className="w-4 h-4" />
                     <span>{current > 1 ? 'Continuar Leyendo' : 'Comenzar Lectura'}</span>
@@ -146,10 +146,11 @@ export const LibraryPage: React.FC = () => {
                   {matchedBook && (
                     <button
                       onClick={() => navigate(paths.book(matchedBook.id))}
-                      className="p-2.5 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-medium transition-colors"
+                      className="p-2.5 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-medium flex items-center justify-center touch-target transition-colors"
                       title="Ver ficha y reseñas"
+                      aria-label={`Ver ficha y reseñas de ${item.title}`}
                     >
-                      <Star className="w-4 h-4" />
+                      <Star className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}
                 </div>

@@ -63,7 +63,7 @@ export const KeywordsField: React.FC<KeywordsFieldProps> = ({ id, listLabel, key
           type="button"
           onClick={addDraft}
           disabled={isFull || !draft.trim()}
-          className="flex items-center gap-1 rounded-xl bg-slate-100 px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-200 disabled:opacity-50"
+          className="flex items-center gap-1 rounded-xl bg-slate-100 px-3 text-xs touch-target font-bold text-slate-700 transition-colors hover:bg-slate-200 disabled:opacity-50"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Agregar

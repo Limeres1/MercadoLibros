@@ -23,6 +23,7 @@ import { ROUTES } from '@/constants/routes';
 import { useBook, useBookContent } from '@/features/catalog/BooksProvider';
 import { useLibrary } from '@/features/reader/LibraryProvider';
 import { useReaderSettings } from '@/features/reader/useReaderSettings';
+import { useCloseOnBack } from '@/hooks/useCloseOnBack';
 import { paginateReaderText, readingProgress } from '@/lib/readerPagination';
 import { ApiError, postApi } from '@/services/api';
 import { Book, Bookmark, LibraryItem } from '@/types';
@@ -138,6 +139,10 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
   const contentRef = useRef<HTMLElement>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showBookmarksList, setShowBookmarksList] = useState(false);
+  useCloseOnBack(showSettings || showBookmarksList, () => {
+    setShowSettings(false);
+    setShowBookmarksList(false);
+  });
   const [newBookmarkTitle, setNewBookmarkTitle] = useState('');
   const [newBookmarkNote, setNewBookmarkNote] = useState('');
   const [isSavingBookmark, setIsSavingBookmark] = useState(false);
@@ -244,25 +249,24 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
       className={`fixed inset-0 z-50 flex flex-col ${themeClasses} transition-colors duration-200`}
     >
       <header
-        className={`px-4 sm:px-6 py-3 flex items-center justify-between shadow-2xs backdrop-blur-md ${headerThemeClasses} select-none`}
+        className={`px-4 sm:px-6 py-3 flex items-center justify-between gap-2 shadow-2xs backdrop-blur-md ${headerThemeClasses} select-none`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={closeReader}
-            className="p-1.5 rounded-lg hover:opacity-75 transition-opacity"
+            className="p-1.5 rounded-lg hover:opacity-75 transition-opacity shrink-0 flex items-center justify-center touch-target"
             title="Volver a la Biblioteca"
+            aria-label="Volver a la Biblioteca"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-          <div>
-            <h2 className="font-bold text-sm sm:text-base leading-tight max-w-[200px] sm:max-w-md truncate">
-              {book.title}
-            </h2>
-            <p className="text-xs opacity-75">{book.author}</p>
+          <div className="min-w-0">
+            <h2 className="font-bold text-sm sm:text-base leading-tight sm:max-w-md truncate">{book.title}</h2>
+            <p className="text-xs opacity-75 truncate">{book.author}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <div className="hidden sm:flex items-center gap-2 mr-3 px-3 py-1 rounded-full text-xs font-medium border border-current opacity-80">
             <span>
               Pág {currentPage} de {totalPages}
@@ -276,12 +280,14 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
               setShowBookmarksList(!showBookmarksList);
               setShowSettings(false);
             }}
-            className={`p-2 rounded-lg transition-colors relative ${
+            className={`p-2 rounded-lg transition-colors relative flex items-center justify-center touch-target ${
               showBookmarksList ? 'bg-amber-500/20 text-amber-700' : 'hover:opacity-80'
             }`}
             title="Marcadores y notas"
+            aria-label="Marcadores y notas"
+            aria-expanded={showBookmarksList}
           >
-            <BookmarkIcon className="w-5 h-5" />
+            <BookmarkIcon className="w-5 h-5" aria-hidden="true" />
             {currentBookmarks.length > 0 && (
               <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"></span>
             )}
@@ -292,27 +298,30 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
               setShowSettings(!showSettings);
               setShowBookmarksList(false);
             }}
-            className={`p-2 rounded-lg transition-colors ${
+            className={`p-2 rounded-lg transition-colors flex items-center justify-center touch-target ${
               showSettings ? 'bg-amber-500/20 text-amber-700' : 'hover:opacity-80'
             }`}
             title="Personalizar Lector: Temas y Tamaño de Letra"
+            aria-label="Personalizar lector: temas y tamaño de letra"
+            aria-expanded={showSettings}
           >
-            <Settings2 className="w-5 h-5" />
+            <Settings2 className="w-5 h-5" aria-hidden="true" />
           </button>
 
           <button
             onClick={closeReader}
-            className="p-2 rounded-lg hover:opacity-80 transition-colors ml-1"
+            className="p-2 rounded-lg hover:opacity-80 transition-colors ml-1 flex items-center justify-center touch-target"
             title="Cerrar Lector"
+            aria-label="Cerrar lector"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
       </header>
 
       {showSettings && (
         <div
-          className={`absolute top-16 right-4 sm:right-6 w-80 ${themeClasses} rounded-2xl shadow-2xl border p-5 z-50 animate-in fade-in slide-in-from-top-2 duration-150`}
+          className={`absolute top-16 touch:top-[4.5rem] right-4 sm:right-6 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto ${themeClasses} rounded-2xl shadow-2xl border p-5 z-50 animate-in fade-in slide-in-from-top-2 duration-150`}
         >
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 reader-dark:border-slate-800 mb-4">
             <h4 className="font-bold text-sm flex items-center gap-2">
@@ -322,7 +331,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
             <button
               onClick={() => setShowSettings(false)}
               aria-label="Cerrar personalización"
-              className="text-slate-400 hover:text-slate-600 reader-dark:hover:text-slate-200"
+              className="text-slate-400 hover:text-slate-600 reader-dark:hover:text-slate-200 flex items-center justify-center touch-target"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -389,7 +398,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
                 aria-label="Reducir tamaño de letra"
                 disabled={readerSettings.fontSize <= READER_FONT_SIZE.min}
                 onClick={() => updateReaderSettings({ fontSize: readerSettings.fontSize - READER_FONT_SIZE.step })}
-                className="w-8 h-8 rounded-lg border border-slate-200 reader-dark:border-slate-700 flex items-center justify-center font-bold text-xs hover:bg-slate-100 reader-dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
+                className="w-8 h-8 touch-target rounded-lg border border-slate-200 reader-dark:border-slate-700 flex items-center justify-center font-bold text-xs hover:bg-slate-100 reader-dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 A-
               </button>
@@ -402,13 +411,13 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
                 aria-valuetext={`${readerSettings.fontSize} píxeles`}
                 value={readerSettings.fontSize}
                 onChange={event => updateReaderSettings({ fontSize: Number(event.target.value) })}
-                className="flex-1 accent-amber-600 cursor-pointer"
+                className="flex-1 accent-amber-600 cursor-pointer touch:h-11"
               />
               <button
                 aria-label="Aumentar tamaño de letra"
                 disabled={readerSettings.fontSize >= READER_FONT_SIZE.max}
                 onClick={() => updateReaderSettings({ fontSize: readerSettings.fontSize + READER_FONT_SIZE.step })}
-                className="w-8 h-8 rounded-lg border border-slate-200 reader-dark:border-slate-700 flex items-center justify-center font-bold text-base hover:bg-slate-100 reader-dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
+                className="w-8 h-8 touch-target rounded-lg border border-slate-200 reader-dark:border-slate-700 flex items-center justify-center font-bold text-base hover:bg-slate-100 reader-dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 A+
               </button>
@@ -422,7 +431,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => updateReaderSettings({ fontFamily: 'serif' })}
-                className={`p-2 rounded-xl border text-xs font-serif transition-all ${
+                className={`p-2 rounded-xl border text-xs font-serif touch-target transition-all ${
                   readerSettings.fontFamily === 'serif'
                     ? 'border-amber-500 bg-amber-50 reader-dark:bg-amber-950/40 text-amber-800 reader-dark:text-amber-200 font-bold'
                     : 'border-slate-200 reader-dark:border-slate-700 hover:bg-slate-50 reader-dark:hover:bg-slate-800'
@@ -432,7 +441,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
               </button>
               <button
                 onClick={() => updateReaderSettings({ fontFamily: 'sans' })}
-                className={`p-2 rounded-xl border text-xs font-sans transition-all ${
+                className={`p-2 rounded-xl border text-xs font-sans touch-target transition-all ${
                   readerSettings.fontFamily === 'sans'
                     ? 'border-amber-500 bg-amber-50 reader-dark:bg-amber-950/40 text-amber-800 reader-dark:text-amber-200 font-bold'
                     : 'border-slate-200 reader-dark:border-slate-700 hover:bg-slate-50 reader-dark:hover:bg-slate-800'
@@ -452,7 +461,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
                 <button
                   key={lh}
                   onClick={() => updateReaderSettings({ lineHeight: lh })}
-                  className={`p-1.5 rounded-lg border text-xs capitalize transition-all ${
+                  className={`p-1.5 rounded-lg border text-xs capitalize touch-target transition-all ${
                     readerSettings.lineHeight === lh
                       ? 'border-amber-500 bg-amber-50 reader-dark:bg-amber-950/40 text-amber-800 reader-dark:text-amber-200 font-bold'
                       : 'border-slate-200 reader-dark:border-slate-700'
@@ -468,7 +477,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
 
       {showBookmarksList && (
         <div
-          className={`absolute top-16 right-4 sm:right-6 w-88 ${themeClasses} rounded-2xl shadow-2xl border p-5 z-50 animate-in fade-in slide-in-from-top-2 duration-150`}
+          className={`absolute top-16 touch:top-[4.5rem] right-4 sm:right-6 w-88 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto ${themeClasses} rounded-2xl shadow-2xl border p-5 z-50 animate-in fade-in slide-in-from-top-2 duration-150`}
         >
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 reader-dark:border-slate-800 mb-3">
             <h4 className="font-bold text-sm flex items-center gap-2">
@@ -478,7 +487,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
             <button
               onClick={() => setShowBookmarksList(false)}
               aria-label="Cerrar marcadores"
-              className="text-slate-400 hover:text-slate-600 reader-dark:hover:text-slate-200"
+              className="text-slate-400 hover:text-slate-600 reader-dark:hover:text-slate-200 flex items-center justify-center touch-target"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -512,7 +521,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
             <button
               type="submit"
               disabled={isSavingBookmark}
-              className="w-full py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              className="w-full py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 touch-target transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{isSavingBookmark ? 'Guardando…' : 'Guardar Marcador'}</span>
@@ -557,7 +566,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
                     onClick={() => handleDeleteBookmark(bm.id)}
                     disabled={Boolean(deletingBookmarkId)}
                     aria-label={`Eliminar marcador: ${bm.title}`}
-                    className="p-1 text-slate-400 hover:text-rose-500 rounded"
+                    className="p-1 text-slate-400 hover:text-rose-500 rounded flex items-center justify-center touch-target"
                     title="Eliminar marcador"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -573,7 +582,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
         <div className="w-full max-w-2xl m-auto flex flex-col justify-between">
           <div
             style={{ fontSize: `${readerSettings.fontSize}px` }}
-            className={`${fontClasses} ${lineHeightClasses} space-y-6 text-justify`}
+            className={`${fontClasses} ${lineHeightClasses} space-y-6 text-left sm:text-justify wrap-anywhere`}
           >
             <div className="text-center opacity-60 text-xs uppercase tracking-widest font-sans pb-4 border-b border-current">
               {book.title} — Página {currentPage} de {totalPages}
@@ -593,7 +602,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
           onClick={() => handlePageChange(currentPage - 1)}
           aria-label="Página anterior"
           disabled={currentPage <= 1}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-current disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-80 text-xs font-medium transition-all"
+          className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg border border-current touch-target disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-80 text-xs font-medium transition-all"
         >
           <ChevronLeft className="w-4 h-4" />
           <span className="hidden sm:inline">Página anterior</span>
@@ -608,7 +617,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
             max={totalPages}
             value={currentPage}
             onChange={event => handlePageChange(Number(event.target.value))}
-            className="w-full accent-amber-600 cursor-pointer h-1.5 bg-slate-300 reader-dark:bg-slate-700 rounded-lg"
+            className="w-full accent-amber-600 cursor-pointer h-1.5 bg-slate-300 reader-dark:bg-slate-700 rounded-lg touch:h-11 touch:bg-transparent"
           />
           <span className="text-xs opacity-75 font-mono">{totalPages}</span>
           <output aria-label="Progreso de lectura" className="text-xs font-mono">
@@ -620,7 +629,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
           onClick={() => handlePageChange(currentPage + 1)}
           aria-label="Página siguiente"
           disabled={currentPage >= totalPages}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-current disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-80 text-xs font-medium transition-all"
+          className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg border border-current touch-target disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-80 text-xs font-medium transition-all"
         >
           <span className="hidden sm:inline">Página siguiente</span>
           <ChevronRight className="w-4 h-4" />

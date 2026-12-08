@@ -73,14 +73,14 @@ export const ReportsQueue: React.FC<{ reports: Report[] }> = ({ reports }) => {
                   <button
                     type="button"
                     onClick={() => setPendingAction({ report, resolution: 'dismiss' })}
-                    className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs touch-target font-semibold text-slate-700 hover:bg-slate-100"
                   >
                     Desestimar
                   </button>
                   <button
                     type="button"
                     onClick={() => setPendingAction({ report, resolution: 'remove_target' })}
-                    className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700"
+                    className="rounded-xl bg-rose-600 px-4 py-2 text-xs touch-target font-bold text-white hover:bg-rose-700"
                   >
                     {removeLabel(report)}
                   </button>

@@ -121,7 +121,7 @@ const AuthDialog: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setAuthModalTab('forgot')}
-                  className="text-[11px] text-amber-700 hover:underline"
+                  className="text-[11px] text-amber-700 touch-target hover:underline"
                 >
                   ¿Olvidaste tu contraseña?
                 </button>
@@ -143,7 +143,7 @@ const AuthDialog: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold shadow-md shadow-amber-600/20 transition-all"
+              className="w-full py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold shadow-md shadow-amber-600/20 touch-target transition-all"
             >
               {isSubmitting ? 'Iniciando sesión...' : 'Entrar a mi Cuenta'}
             </button>
@@ -237,7 +237,7 @@ const AuthDialog: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold shadow-md shadow-amber-600/20 transition-all"
+              className="w-full py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold shadow-md shadow-amber-600/20 touch-target transition-all"
             >
               {isSubmitting
                 ? 'Creando cuenta...'
@@ -276,14 +276,14 @@ const AuthDialog: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAuthModalTab('login')}
-                className="px-4 py-2.5 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium"
+                className="px-4 py-2.5 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium touch-target"
               >
                 Volver
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold shadow-md transition-colors"
+                className="flex-1 py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold shadow-md touch-target transition-colors"
               >
                 {isSubmitting ? 'Enviando...' : 'Enviar Correo de Recuperación'}
               </button>
@@ -297,9 +297,9 @@ const AuthDialog: React.FC = () => {
               type="button"
               onClick={handleGoogle}
               disabled={isSubmitting}
-              className="w-full py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-center gap-2 transition-colors"
+              className="w-full px-3 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 text-center flex items-center justify-center gap-2 touch-target transition-colors"
             >
-              <FcGoogle className="w-4 h-4" aria-hidden="true" />
+              <FcGoogle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>
                 {authModalTab === 'register'
                   ? `Registrarme con Google como ${selectedRole === 'seller' ? 'Vendedor' : 'Comprador'}`

@@ -59,7 +59,7 @@ export const AdminDashboard: React.FC = () => {
               role="tab"
               aria-selected={activeTab === tab}
               onClick={() => setActiveTab(tab)}
-              className="rounded-xl px-3 py-1.5 text-slate-500 transition-colors hover:text-slate-900 aria-selected:bg-white aria-selected:text-slate-900 aria-selected:shadow-2xs"
+              className="rounded-xl px-3 py-1.5 text-slate-500 touch-target transition-colors hover:text-slate-900 aria-selected:bg-white aria-selected:text-slate-900 aria-selected:shadow-2xs"
             >
               {ADMIN_TABS[tab]}
               {Boolean(counters[tab]) && (

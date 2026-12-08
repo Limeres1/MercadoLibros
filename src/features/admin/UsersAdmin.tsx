@@ -65,26 +65,39 @@ export const UsersAdmin: React.FC<{ users: UserProfile[] }> = ({ users }) => {
         <EmptyRow>No hay usuarios que coincidan con la búsqueda.</EmptyRow>
       ) : (
         <div className="max-h-[36rem] overflow-auto">
-          <table className="w-full text-left text-xs text-slate-700">
-            <thead className="sticky top-0 border-b border-slate-100 bg-slate-50 text-[11px] font-semibold text-slate-500">
-              <tr>
-                <th className="px-5 py-3">Usuario</th>
-                <th className="px-5 py-3">Rol</th>
-                <th className="px-5 py-3">Estado</th>
-                <th className="px-5 py-3 text-right">Acción</th>
+          <table role="table" className="stack-table w-full text-left text-xs text-slate-700">
+            <thead
+              role="rowgroup"
+              className="sticky top-0 border-b border-slate-100 bg-slate-50 text-[11px] font-semibold text-slate-500"
+            >
+              <tr role="row">
+                <th role="columnheader" className="px-5 py-3">
+                  Usuario
+                </th>
+                <th role="columnheader" className="px-5 py-3">
+                  Rol
+                </th>
+                <th role="columnheader" className="px-5 py-3">
+                  Estado
+                </th>
+                <th role="columnheader" className="px-5 py-3 text-right">
+                  Acción
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody role="rowgroup" className="divide-y divide-slate-100">
               {results.map(user => (
-                <tr key={user.id}>
-                  <td className="px-5 py-3">
+                <tr role="row" key={user.id}>
+                  <td role="cell" className="px-5 py-3">
                     <Link to={paths.userProfile(user.id)} className="font-bold text-slate-900 hover:underline">
                       {user.displayName}
                     </Link>
-                    <p className="text-[11px] text-slate-500">{user.email}</p>
+                    <p className="text-[11px] text-slate-500 max-md:wrap-anywhere">{user.email}</p>
                   </td>
-                  <td className="px-5 py-3">{ACCOUNT_ROLE_LABELS[user.role]}</td>
-                  <td className="px-5 py-3">
+                  <td role="cell" data-label="Rol" className="px-5 py-3">
+                    {ACCOUNT_ROLE_LABELS[user.role]}
+                  </td>
+                  <td role="cell" data-label="Estado" className="px-5 py-3">
                     {user.isBlocked ? (
                       <>
                         <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-800">
@@ -101,12 +114,12 @@ export const UsersAdmin: React.FC<{ users: UserProfile[] }> = ({ users }) => {
                       </span>
                     )}
                   </td>
-                  <td className="px-5 py-3 text-right">
+                  <td role="cell" className="px-5 py-3 text-right">
                     {user.role !== 'admin' && (
                       <button
                         type="button"
                         onClick={() => setTarget(user)}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-bold ${
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-bold touch-target ${
                           user.isBlocked
                             ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                             : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'

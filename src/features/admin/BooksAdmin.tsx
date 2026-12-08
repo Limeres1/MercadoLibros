@@ -74,20 +74,33 @@ export const BooksAdmin: React.FC<{ books: Book[] }> = ({ books }) => {
         <EmptyRow>No hay libros que coincidan con la búsqueda.</EmptyRow>
       ) : (
         <div className="max-h-[36rem] overflow-auto">
-          <table className="w-full text-left text-xs text-slate-700">
-            <thead className="sticky top-0 border-b border-slate-100 bg-slate-50 text-[11px] font-semibold text-slate-500">
-              <tr>
-                <th className="px-5 py-3">Libro</th>
-                <th className="px-5 py-3">Vendedor</th>
-                <th className="px-5 py-3">Estado</th>
-                <th className="px-5 py-3 text-right">Precio</th>
-                <th className="px-5 py-3 text-right">Acción</th>
+          <table role="table" className="stack-table w-full text-left text-xs text-slate-700">
+            <thead
+              role="rowgroup"
+              className="sticky top-0 border-b border-slate-100 bg-slate-50 text-[11px] font-semibold text-slate-500"
+            >
+              <tr role="row">
+                <th role="columnheader" className="px-5 py-3">
+                  Libro
+                </th>
+                <th role="columnheader" className="px-5 py-3">
+                  Vendedor
+                </th>
+                <th role="columnheader" className="px-5 py-3">
+                  Estado
+                </th>
+                <th role="columnheader" className="px-5 py-3 text-right">
+                  Precio
+                </th>
+                <th role="columnheader" className="px-5 py-3 text-right">
+                  Acción
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody role="rowgroup" className="divide-y divide-slate-100">
               {results.map(book => (
-                <tr key={book.id}>
-                  <td className="px-5 py-3">
+                <tr role="row" key={book.id}>
+                  <td role="cell" className="px-5 py-3">
                     <Link to={paths.book(book.id)} className="font-bold text-slate-900 hover:underline">
                       {book.title}
                     </Link>
@@ -96,8 +109,10 @@ export const BooksAdmin: React.FC<{ books: Book[] }> = ({ books }) => {
                       {book.isbn && ` · ISBN ${book.isbn}`}
                     </p>
                   </td>
-                  <td className="px-5 py-3">{book.sellerName}</td>
-                  <td className="px-5 py-3">
+                  <td role="cell" data-label="Vendedor" className="px-5 py-3">
+                    {book.sellerName}
+                  </td>
+                  <td role="cell" data-label="Estado" className="px-5 py-3">
                     <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${STATUS_STYLES[book.status]}`}>
                       {BOOK_STATUS_LABELS[book.status]}
                     </span>
@@ -105,13 +120,15 @@ export const BooksAdmin: React.FC<{ books: Book[] }> = ({ books }) => {
                       <p className="mt-1 max-w-xs text-[11px] text-slate-500">{book.rejectionReason}</p>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-5 py-3 text-right font-semibold">{formatPrice(book.price)}</td>
-                  <td className="px-5 py-3 text-right">
+                  <td role="cell" data-label="Precio" className="whitespace-nowrap px-5 py-3 text-right font-semibold">
+                    {formatPrice(book.price)}
+                  </td>
+                  <td role="cell" className="px-5 py-3 text-right">
                     {book.status === 'published' && (
                       <button
                         type="button"
                         onClick={() => setBookToWithdraw(book)}
-                        className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                        className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 touch-target hover:bg-rose-50"
                       >
                         Retirar
                       </button>

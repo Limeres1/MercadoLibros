@@ -105,7 +105,7 @@ export const CatalogPage: React.FC = () => {
             onClick={() => setAreFiltersOpen(open => !open)}
             aria-expanded={areFiltersOpen}
             aria-controls="catalog-filters"
-            className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 lg:hidden"
+            className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 touch-target lg:hidden"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             Filtros
@@ -122,7 +122,7 @@ export const CatalogPage: React.FC = () => {
             onChange={event =>
               setParam(CATALOG_PARAMS.sort, event.target.value === DEFAULT_CATALOG_SORT ? '' : event.target.value)
             }
-            className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600/20 sm:flex-none"
+            className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 touch-target focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600/20 sm:flex-none"
           >
             {Object.entries(CATALOG_SORT_LABELS).map(([value, label]) => (
               <option key={value} value={value as CatalogSort}>
@@ -144,7 +144,7 @@ export const CatalogPage: React.FC = () => {
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setParam(CATALOG_PARAMS.genre, genre)}
-                    className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-600 ${
+                    className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm touch-target transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-600 ${
                       isActive
                         ? 'border-amber-600 bg-amber-700 font-semibold text-white'
                         : 'border-slate-300 bg-white text-slate-700 hover:border-amber-500 hover:text-amber-800'
@@ -179,7 +179,7 @@ export const CatalogPage: React.FC = () => {
                   type="button"
                   onClick={() => setParam(chip.param, '')}
                   aria-label={`Quitar filtro ${chip.label}`}
-                  className="flex items-center gap-1 rounded-full bg-slate-200/70 py-1 pl-3 pr-2 text-sm text-slate-800 hover:bg-slate-300/70"
+                  className="flex items-center gap-1 rounded-full bg-slate-200/70 py-1 pl-3 pr-2 text-sm text-slate-800 touch-target hover:bg-slate-300/70"
                 >
                   {chip.label}
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -188,7 +188,7 @@ export const CatalogPage: React.FC = () => {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="text-sm font-semibold text-amber-700 hover:underline"
+                className="text-sm font-semibold text-amber-700 touch-target hover:underline"
               >
                 Limpiar filtros
               </button>
@@ -248,7 +248,7 @@ export const CatalogPage: React.FC = () => {
                 type="button"
                 onClick={loadMore}
                 disabled={isLoadingMore}
-                className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-400"
+                className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 touch-target hover:border-slate-400"
               >
                 {isLoadingMore && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                 {isLoadingMore ? 'Cargando más libros…' : 'Cargar más'}

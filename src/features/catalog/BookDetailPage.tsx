@@ -133,7 +133,10 @@ const BookDetail: React.FC<{ book: Book }> = ({ book }) => {
       <nav aria-label="Ruta de navegación">
         <ol className="flex flex-wrap items-center gap-1 text-sm text-slate-500">
           <li>
-            <Link to={ROUTES.home} className="hover:text-amber-700 hover:underline">
+            <Link
+              to={ROUTES.home}
+              className="items-center touch-target touch:inline-flex hover:text-amber-700 hover:underline"
+            >
               Catálogo
             </Link>
           </li>
@@ -141,7 +144,7 @@ const BookDetail: React.FC<{ book: Book }> = ({ book }) => {
           <li>
             <Link
               to={paths.catalog({ [CATALOG_PARAMS.genre]: book.genre })}
-              className="hover:text-amber-700 hover:underline"
+              className="items-center touch-target touch:inline-flex hover:text-amber-700 hover:underline"
             >
               {book.genre}
             </Link>
@@ -172,7 +175,7 @@ const BookDetail: React.FC<{ book: Book }> = ({ book }) => {
             type="button"
             disabled={!hasSample}
             onClick={() => setIsSampleOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-800 enabled:hover:border-amber-500 enabled:hover:text-amber-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white py-2.5 text-sm touch-target font-semibold text-slate-800 enabled:hover:border-amber-500 enabled:hover:text-amber-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <BookOpen className="h-4 w-4" aria-hidden="true" />
             {hasSample ? 'Leer muestra gratis' : 'Muestra no disponible'}
@@ -189,7 +192,7 @@ const BookDetail: React.FC<{ book: Book }> = ({ book }) => {
                 <>
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
                   <span className="font-semibold text-slate-900">{formatRating(book.rating)}</span>
-                  <a href="#resenas" className="hover:underline">
+                  <a href="#resenas" className="inline-flex items-center touch-target hover:underline">
                     {book.reviewCount} {book.reviewCount === 1 ? 'reseña' : 'reseñas'}
                   </a>
                 </>
@@ -348,7 +351,7 @@ const BookDetail: React.FC<{ book: Book }> = ({ book }) => {
             <button
               type="button"
               onClick={() => openReport({ type: 'book', id: book.id, title: book.title })}
-              className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-red-700"
+              className="flex items-center gap-1.5 text-xs text-slate-500 touch-target hover:text-red-700"
             >
               <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
               Denunciar esta publicación
