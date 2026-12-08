@@ -35,7 +35,7 @@ export const AuditLogView: React.FC = () => {
         { includeMetadataChanges: true },
         snapshot => {
           setEntries(snapshot.docs.map(entry => entry.data()));
-          if (!snapshot.metadata.fromCache) setIsLoading(false);
+          if (!snapshot.metadata.fromCache || !navigator.onLine) setIsLoading(false);
         },
         caught => {
           setError(getErrorMessage(caught));
