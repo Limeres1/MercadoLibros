@@ -21,8 +21,12 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
         <div className="max-w-xl mx-auto px-4 py-16">
           <EmptyState
             icon={AlertTriangle}
-            title="Algo salió mal"
-            description="Ocurrió un error al mostrar esta pantalla. Volvé al inicio e intentá de nuevo."
+            title={navigator.onLine ? 'Algo salió mal' : 'Sin conexión'}
+            description={
+              navigator.onLine
+                ? 'Ocurrió un error al mostrar esta pantalla. Volvé al inicio e intentá de nuevo.'
+                : 'Esta pantalla necesita internet. Revisá tu conexión e intentá de nuevo.'
+            }
             action={
               <a
                 href={ROUTES.home}
