@@ -167,7 +167,7 @@ export const AddressPicker: React.FC<AddressPickerProps> = ({ value, onChange })
             onMouseDown={event => event.preventDefault()}
             onClick={useMyLocation}
             disabled={isLocating}
-            className="flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline disabled:opacity-60"
+            className="flex items-center gap-1 text-xs font-semibold text-amber-700 touch-target hover:underline disabled:opacity-60"
           >
             {isLocating ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

@@ -74,11 +74,15 @@ export const BookCard: React.FC<BookCardProps> = ({
         onClick={() => onToggleFavorite(book)}
         aria-pressed={isFavorite}
         aria-label={isFavorite ? `Quitar ${book.title} de favoritos` : `Agregar ${book.title} a favoritos`}
-        className={`absolute right-2 top-2 rounded-full p-2 shadow-sm backdrop-blur transition-colors focus-visible:outline-2 focus-visible:outline-amber-600 ${
-          isFavorite ? 'bg-rose-500 text-white' : 'bg-white/85 text-slate-600 hover:text-rose-500'
-        }`}
+        className="group absolute right-2 top-2 flex items-center justify-center rounded-full touch-target touch:right-1 touch:top-1 touch:p-1 focus-visible:outline-2 focus-visible:outline-amber-600"
       >
-        <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
+        <span
+          className={`rounded-full p-2 shadow-sm backdrop-blur transition-colors ${
+            isFavorite ? 'bg-rose-500 text-white' : 'bg-white/85 text-slate-600 group-hover:text-rose-500'
+          }`}
+        >
+          <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
+        </span>
       </button>
 
       <div className="flex flex-1 flex-col pt-3">
@@ -108,7 +112,7 @@ export const BookCard: React.FC<BookCardProps> = ({
             <Link
               to={paths.reader(book.id)}
               aria-label={`Leer ${book.title}`}
-              className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+              className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white touch-target hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
             >
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               Leer
@@ -119,7 +123,7 @@ export const BookCard: React.FC<BookCardProps> = ({
               onClick={() => onAddToCart(book)}
               disabled={soldOut}
               aria-label={`Agregar ${book.title} al carrito`}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-white ${
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold touch-target transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-white ${
                 cartQuantity > 0
                   ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                   : 'bg-amber-700 text-white hover:bg-amber-800'

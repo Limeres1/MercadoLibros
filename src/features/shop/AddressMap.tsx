@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import type { Map as LeafletMap, Marker } from 'leaflet';
-import { divIcon, map as createMap, marker as createMarker, tileLayer } from 'leaflet';
+import { Browser, divIcon, map as createMap, marker as createMarker, tileLayer } from 'leaflet';
 
 import { ADDRESS_MAP_ZOOM, MAP_TILES } from '@/constants/geo';
 import { GeoPoint } from '@/services/geocoding';
@@ -33,7 +33,7 @@ const AddressMap: React.FC<AddressMapProps> = ({ point, onMove }) => {
   useEffect(() => {
     if (!containerRef.current) return;
     const initial = initialPointRef.current;
-    const leafletMap = createMap(containerRef.current, { scrollWheelZoom: false }).setView(
+    const leafletMap = createMap(containerRef.current, { scrollWheelZoom: false, dragging: !Browser.mobile }).setView(
       [initial.lat, initial.lng],
       ADDRESS_MAP_ZOOM,
     );

@@ -42,7 +42,7 @@ export const SearchField: React.FC<SearchFieldProps> = ({ label, value, onChange
 );
 
 export const SELECT_CLASS =
-  'rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-slate-500 focus:bg-white';
+  'rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs touch-target outline-none focus:border-slate-500 focus:bg-white';
 
 export const EmptyRow: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p className="p-10 text-center text-xs text-slate-500">{children}</p>

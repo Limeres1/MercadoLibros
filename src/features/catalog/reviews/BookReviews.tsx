@@ -121,7 +121,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+            className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 touch-target hover:bg-slate-100"
           >
             Cancelar
           </button>
@@ -129,7 +129,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
         <button
           type="submit"
           disabled={isSaving}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white touch-target hover:bg-slate-800 disabled:opacity-60"
         >
           {isSaving ? 'Guardando…' : submitLabel}
         </button>
@@ -185,7 +185,10 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
           <img src={review.userPhoto || DEFAULT_AVATAR} alt="" className="h-9 w-9 rounded-full object-cover" />
           <div>
             <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Link to={paths.userProfile(review.userId)} className="hover:text-amber-700 hover:underline">
+              <Link
+                to={paths.userProfile(review.userId)}
+                className="inline-flex items-center touch-target hover:text-amber-700 hover:underline"
+              >
                 {review.userName}
               </Link>
               {isOwn && (
@@ -208,7 +211,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
               type="button"
               onClick={() => setIsEditing(true)}
               aria-label="Editar mi reseña"
-              className="rounded-md p-1.5 text-slate-500 hover:bg-white hover:text-amber-700"
+              className="flex items-center justify-center rounded-md p-1.5 text-slate-500 touch-target hover:bg-white hover:text-amber-700"
             >
               <Pencil className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -218,7 +221,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
               type="button"
               onClick={() => setIsConfirmingDelete(true)}
               aria-label="Eliminar reseña"
-              className="rounded-md p-1.5 text-slate-500 hover:bg-white hover:text-red-700"
+              className="flex items-center justify-center rounded-md p-1.5 text-slate-500 touch-target hover:bg-white hover:text-red-700"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -234,7 +237,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
               type="button"
               onClick={onReport}
               aria-label={`Denunciar la reseña de ${review.userName}`}
-              className="inline-flex items-center gap-1 rounded-md p-1.5 text-xs text-slate-500 hover:bg-slate-50 hover:text-red-700"
+              className="inline-flex items-center justify-center gap-1 rounded-md p-1.5 text-xs text-slate-500 touch-target hover:bg-slate-50 hover:text-red-700"
             >
               <ShieldAlert className="h-4 w-4" aria-hidden="true" />
               <span>Denunciar</span>
@@ -253,14 +256,14 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
             onClick={async () => {
               if (!(await onDelete())) setIsConfirmingDelete(false);
             }}
-            className="rounded-md bg-red-700 px-3 py-1 font-semibold text-white hover:bg-red-800"
+            className="rounded-md bg-red-700 px-3 py-1 font-semibold touch-target text-white hover:bg-red-800"
           >
             Eliminar
           </button>
           <button
             type="button"
             onClick={() => setIsConfirmingDelete(false)}
-            className="rounded-md px-3 py-1 font-semibold hover:bg-red-100"
+            className="rounded-md px-3 py-1 font-semibold touch-target hover:bg-red-100"
           >
             Cancelar
           </button>

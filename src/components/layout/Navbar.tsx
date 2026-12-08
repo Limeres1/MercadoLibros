@@ -32,7 +32,8 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 const NAV_LABEL_CLASS = 'sr-only min-[1360px]:not-sr-only';
 
-const menuItemClass = 'w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5';
+const menuItemClass =
+  'w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 touch-target';
 
 export const Navbar: React.FC = () => {
   const { displayUser: currentUser, displayRole: currentRole, isAuthLoading, logoutUser } = useSession();
@@ -78,8 +79,8 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2 sm:gap-3">
-          <Link to={ROUTES.home} className="flex items-center gap-2.5 group shrink-0">
+        <div className="flex items-center justify-between h-14 md:h-16 gap-2 sm:gap-3">
+          <Link to={ROUTES.home} className="flex items-center gap-2.5 group shrink-0 touch-target">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-600 to-amber-700 flex items-center justify-center text-white shadow-md shadow-amber-600/20 group-hover:scale-105 transition-transform">
               <BookOpen className="w-5 h-5" aria-hidden="true" />
             </div>
@@ -106,11 +107,13 @@ export const Navbar: React.FC = () => {
               />
               <button
                 onClick={() => setIsScannerOpen(true)}
-                className="absolute right-1.5 flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-amber-700 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-200 rounded-full transition-all shadow-2xs"
+                className="group absolute inset-y-0 right-0 flex items-center justify-center pl-2 pr-1.5 touch-target"
                 aria-label="Escanear código de barras o ISBN"
               >
-                <ScanBarcode className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
-                <span>ISBN</span>
+                <span className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 group-hover:text-amber-700 bg-white group-hover:bg-amber-50 border border-slate-200 group-hover:border-amber-200 rounded-full transition-all shadow-2xs">
+                  <ScanBarcode className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                  ISBN
+                </span>
               </button>
             </div>
           </div>
@@ -157,11 +160,11 @@ export const Navbar: React.FC = () => {
             )}
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center sm:gap-2 shrink-0">
             <NavLink
               to={ROUTES.favorites}
               className={({ isActive }) =>
-                `p-2 rounded-lg relative transition-colors ${
+                `p-2 rounded-lg relative flex items-center justify-center touch-target transition-colors ${
                   isActive ? 'text-rose-600 bg-rose-50' : 'text-slate-600 hover:text-rose-600 hover:bg-slate-100'
                 }`
               }
@@ -180,7 +183,7 @@ export const Navbar: React.FC = () => {
 
             <button
               onClick={openCart}
-              className="p-2 text-slate-600 hover:text-amber-600 hover:bg-slate-100 rounded-lg relative transition-colors"
+              className="p-2 text-slate-600 hover:text-amber-600 hover:bg-slate-100 rounded-lg relative flex items-center justify-center touch-target transition-colors"
               aria-label={`Carrito de compras (${cartCount})`}
             >
               <ShoppingCart className="w-5 h-5" aria-hidden="true" />
@@ -198,7 +201,7 @@ export const Navbar: React.FC = () => {
                   aria-expanded={isUserMenuOpen}
                   aria-haspopup="menu"
                   aria-label={`Menú de ${currentUser.displayName}`}
-                  className="flex items-center gap-2 p-1 pl-2 hover:bg-slate-100 rounded-full border border-slate-200 transition-colors"
+                  className="flex items-center gap-1.5 sm:gap-2 p-1 pl-1.5 sm:pl-2 hover:bg-slate-100 rounded-full border border-slate-200 touch-target transition-colors"
                 >
                   <img
                     src={
@@ -270,7 +273,7 @@ export const Navbar: React.FC = () => {
                           logoutUser();
                           navigate(ROUTES.home);
                         }}
-                        className="w-full text-left px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2.5"
+                        className="w-full text-left px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 touch-target"
                       >
                         <LogOut className="w-4 h-4" aria-hidden="true" />
                         <span>Cerrar sesión</span>
@@ -285,7 +288,7 @@ export const Navbar: React.FC = () => {
               <button
                 onClick={() => openAuth('login')}
                 aria-label="Ingresar"
-                className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3.5 sm:py-1.5 touch-target bg-amber-700 hover:bg-amber-800 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Ingresar</span>
@@ -294,24 +297,26 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
-        <div className="py-2.5 md:hidden border-t border-slate-100">
+        <div className="pb-2 md:hidden">
           <div className="relative flex items-center">
-            <Search className="absolute left-3 w-4 h-4 text-slate-400" aria-hidden="true" />
+            <Search className="absolute left-3 w-4 h-4 text-slate-400 pointer-events-none" aria-hidden="true" />
             <input
               type="search"
               aria-label="Buscar libros"
               placeholder="Buscar título, autor o ISBN..."
               value={searchQuery}
               onChange={event => handleSearch(event.target.value)}
-              className="w-full pl-9 pr-20 py-1.5 bg-slate-100 focus:bg-white border border-slate-200 rounded-full text-sm text-slate-800 outline-none"
+              className="w-full pl-9 pr-20 py-2.5 bg-slate-100 focus:bg-white border border-slate-200 rounded-full text-sm text-slate-800 outline-none"
             />
             <button
               onClick={() => setIsScannerOpen(true)}
-              className="absolute right-1 flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-full shadow-2xs"
+              className="absolute inset-y-0 right-0 flex items-center justify-center pl-2 pr-1.5 touch-target"
               aria-label="Escanear código de barras o ISBN"
             >
-              <ScanBarcode className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
-              <span>ISBN</span>
+              <span className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-full shadow-2xs">
+                <ScanBarcode className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                ISBN
+              </span>
             </button>
           </div>
         </div>

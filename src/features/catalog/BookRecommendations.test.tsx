@@ -39,6 +39,18 @@ describe('BookRecommendations', () => {
     fake.requireLogin.mockReturnValue(INITIAL_USERS[2]);
   });
 
+  it('collapses the assistant on mobile and labels it as AI', () => {
+    renderPanel();
+    const toggle = screen.getByRole('button', { name: /qué querés leer/i });
+    const body = document.getElementById('book-recommendations-body');
+    expect(toggle).toHaveTextContent(/IA/);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(body).toHaveClass('max-sm:hidden');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(body).not.toHaveClass('max-sm:hidden');
+  });
+
   it('asks a visitor to log in instead of calling the AI', async () => {
     fake.currentUser = null;
     fake.requireLogin.mockReturnValue(null);

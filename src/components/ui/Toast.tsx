@@ -33,7 +33,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const showToast = useCallback((message: string, type: ToastType = 'success') => {
     const id = ++nextId.current;
     setToast({ id, message, type });
-    setTimeout(() => setToast(prev => (prev?.id === id ? null : prev)), 4000);
+    setTimeout(() => setToast(prev => (prev?.id === id ? null : prev)), 3000);
   }, []);
 
   const Icon = toast ? ICONS[toast.type] : null;
@@ -43,15 +43,21 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 z-[60] flex justify-center"
+        className="fixed top-3 inset-x-4 sm:top-auto sm:bottom-6 sm:inset-x-auto sm:right-6 z-[60] flex justify-center pointer-events-none"
       >
         {toast && Icon && (
           <div
             role={toast.type === 'error' ? 'alert' : 'status'}
-            className={`flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border backdrop-blur-md text-xs font-semibold max-w-md animate-in fade-in slide-in-from-bottom-5 duration-200 ${STYLES[toast.type]}`}
+            className={`relative pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border backdrop-blur-md text-xs font-semibold max-w-md animate-in fade-in slide-in-from-top-5 sm:slide-in-from-bottom-5 duration-200 ${STYLES[toast.type]}`}
           >
             <Icon className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
             <span className="flex-1">{toast.message}</span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Cerrar aviso"
+              className="absolute inset-0 rounded-2xl"
+            />
           </div>
         )}
       </div>

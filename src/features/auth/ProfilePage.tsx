@@ -86,7 +86,7 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
               <p className="text-xs text-slate-500">Edición de datos y tus 4 libros favoritos</p>
               <Link
                 to={paths.userProfile(currentUser.id)}
-                className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline"
+                className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 touch-target hover:underline"
               >
                 Ver mi perfil público
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -96,7 +96,7 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
           <button
             onClick={() => navigate(-1)}
             aria-label="Volver"
-            className="p-1.5 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
+            className="p-1.5 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-100 flex items-center justify-center touch-target transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -265,7 +265,7 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
             <div className="flex justify-end pt-2">
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold touch-target transition-colors shadow-xs"
               >
                 Guardar Cambios de Perfil
               </button>
@@ -289,7 +289,7 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
                 <button
                   type="button"
                   onClick={() => setIsSelectingBook(true)}
-                  className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold flex items-center gap-1.5 touch-target transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Agregar Libro Fav</span>
@@ -360,9 +360,11 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
                         type="button"
                         onClick={() => handleRemoveFavoriteBook(slotBookId)}
                         aria-label={`Quitar ${book?.title ?? 'este libro'} de la vitrina`}
-                        className="absolute top-2 right-2 p-1 text-slate-400 hover:text-rose-600 rounded bg-white/80 shadow-2xs"
+                        className="group absolute top-2 right-2 flex items-center justify-center touch-target touch:top-1 touch:right-1 touch:p-1"
                       >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span className="p-1 text-slate-400 group-hover:text-rose-600 rounded bg-white/80 shadow-2xs">
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </span>
                       </button>
                     )}
 
