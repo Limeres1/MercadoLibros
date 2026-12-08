@@ -23,6 +23,7 @@ import { ROUTES } from '@/constants/routes';
 import { useBook, useBookContent } from '@/features/catalog/BooksProvider';
 import { useLibrary } from '@/features/reader/LibraryProvider';
 import { useReaderSettings } from '@/features/reader/useReaderSettings';
+import { useCloseOnBack } from '@/hooks/useCloseOnBack';
 import { paginateReaderText, readingProgress } from '@/lib/readerPagination';
 import { ApiError, postApi } from '@/services/api';
 import { Book, Bookmark, LibraryItem } from '@/types';
@@ -138,6 +139,10 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
   const contentRef = useRef<HTMLElement>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showBookmarksList, setShowBookmarksList] = useState(false);
+  useCloseOnBack(showSettings || showBookmarksList, () => {
+    setShowSettings(false);
+    setShowBookmarksList(false);
+  });
   const [newBookmarkTitle, setNewBookmarkTitle] = useState('');
   const [newBookmarkNote, setNewBookmarkNote] = useState('');
   const [isSavingBookmark, setIsSavingBookmark] = useState(false);

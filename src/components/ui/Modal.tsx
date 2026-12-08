@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useCloseOnBack } from '@/hooks/useCloseOnBack';
+
 interface ModalProps {
   onClose: () => void;
   labelledBy?: string;
@@ -17,6 +19,7 @@ export const Modal: React.FC<ModalProps> = ({
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  useCloseOnBack(true, onClose);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
