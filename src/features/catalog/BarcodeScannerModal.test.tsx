@@ -119,9 +119,9 @@ describe('scanner camera lifecycle', () => {
     const permission = deferred<MediaStream>();
     getUserMedia.mockReturnValue(permission.promise);
     renderScanner();
-    const pending = screen.getByRole('button', { name: 'Iniciando cámara…' });
-    expect(pending).toBeDisabled();
-    fireEvent.click(pending);
+    expect(screen.getByRole('status')).toHaveTextContent('Iniciando cámara…');
+    expect(screen.queryByText('Cámara pausada o no disponible')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reintentar Cámara' })).not.toBeInTheDocument();
     expect(getUserMedia).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar escáner' }));
     await act(async () => permission.resolve(mediaStream().stream));

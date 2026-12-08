@@ -57,7 +57,7 @@ export const SampleReaderModal: React.FC<SampleReaderModalProps> = ({ book, onCl
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => toggleFavorite(book.id)}
-            className={`p-2 rounded-lg transition-colors ${
+            className={`p-2 rounded-lg flex items-center justify-center touch-target transition-colors ${
               isFav ? 'text-rose-600 bg-rose-50' : 'text-slate-500 hover:text-rose-600 hover:bg-slate-100'
             }`}
             aria-label="Guardar en favoritos"
@@ -66,14 +66,14 @@ export const SampleReaderModal: React.FC<SampleReaderModalProps> = ({ book, onCl
           </button>
           <button
             onClick={handleShare}
-            className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+            className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg flex items-center justify-center touch-target transition-colors"
             aria-label="Compartir"
           >
             <Share2 className="w-5 h-5" />
           </button>
           <button
             onClick={onClose}
-            className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors ml-1"
+            className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg flex items-center justify-center touch-target transition-colors ml-1"
             aria-label="Cerrar muestra"
           >
             <X className="w-5 h-5" />
@@ -92,7 +92,7 @@ export const SampleReaderModal: React.FC<SampleReaderModalProps> = ({ book, onCl
 
         <section
           aria-label="Texto de la muestra"
-          className="prose max-w-none text-slate-800 whitespace-pre-line leading-loose text-justify wrap-anywhere"
+          className="prose max-w-none text-slate-800 whitespace-pre-line leading-loose text-left sm:text-justify wrap-anywhere"
         >
           {sample || 'Fragmento no disponible en este momento.'}
         </section>
@@ -111,7 +111,7 @@ export const SampleReaderModal: React.FC<SampleReaderModalProps> = ({ book, onCl
                 addToCart(book);
                 onClose();
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-sm font-bold shadow-md shadow-amber-600/20 transition-all enabled:hover:scale-102 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-sm font-bold touch-target shadow-md shadow-amber-600/20 transition-all enabled:hover:scale-102 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>{canBuy ? `Comprar por $${book.price.toFixed(2)}` : 'No disponible para comprar'}</span>
@@ -124,7 +124,7 @@ export const SampleReaderModal: React.FC<SampleReaderModalProps> = ({ book, onCl
         <span>
           Género: {book.genre} • {book.language}
         </span>
-        <button onClick={onClose} className="hover:underline font-medium text-slate-700">
+        <button onClick={onClose} className="hover:underline font-medium text-slate-700 touch-target">
           Cerrar muestra
         </button>
       </div>

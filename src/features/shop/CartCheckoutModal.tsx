@@ -65,7 +65,7 @@ const CartCheckoutDialog: React.FC = () => {
               type="button"
               onClick={() => setStep('cart')}
               aria-label="Volver al carrito"
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              className="flex items-center justify-center rounded-lg p-1.5 text-slate-500 touch-target hover:bg-slate-100 hover:text-slate-800"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -87,7 +87,7 @@ const CartCheckoutDialog: React.FC = () => {
           type="button"
           onClick={closeCart}
           aria-label="Cerrar carrito"
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          className="flex items-center justify-center rounded-lg p-1.5 text-slate-400 touch-target hover:bg-slate-100 hover:text-slate-700"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -102,7 +102,7 @@ const CartCheckoutDialog: React.FC = () => {
             <button
               type="button"
               onClick={closeCart}
-              className="mt-2 rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800"
+              className="mt-2 rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white touch-target hover:bg-amber-800"
             >
               Ver el catálogo
             </button>
@@ -112,7 +112,7 @@ const CartCheckoutDialog: React.FC = () => {
             {cart.map(item => (
               <li
                 key={item.book.id}
-                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3"
+                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 max-sm:flex-wrap"
               >
                 <img src={item.book.coverUrl} alt="" className="h-16 w-12 rounded object-cover" />
                 <div className="min-w-0 flex-1">
@@ -124,14 +124,14 @@ const CartCheckoutDialog: React.FC = () => {
                     {formatPrice(item.book.price * item.quantity)}
                   </p>
                 </div>
-                <div className="flex flex-col items-end gap-2">
+                <div className="flex flex-col items-end gap-2 max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:justify-end">
                   {item.book.condition !== 'digital' && (
                     <div className="flex items-center rounded-lg border border-slate-300">
                       <button
                         type="button"
                         onClick={() => updateCartQuantity(item.book.id, item.quantity - 1)}
                         aria-label={`Quitar un ejemplar de ${item.book.title}`}
-                        className="p-1.5 text-slate-600 hover:text-slate-900"
+                        className="flex items-center justify-center p-1.5 text-slate-600 touch-target hover:text-slate-900"
                       >
                         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -141,7 +141,7 @@ const CartCheckoutDialog: React.FC = () => {
                         onClick={() => updateCartQuantity(item.book.id, item.quantity + 1)}
                         disabled={item.quantity >= getMaxQuantity(item.book)}
                         aria-label={`Sumar un ejemplar de ${item.book.title}`}
-                        className="p-1.5 text-slate-600 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-30"
+                        className="flex items-center justify-center p-1.5 text-slate-600 touch-target hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -151,7 +151,7 @@ const CartCheckoutDialog: React.FC = () => {
                     type="button"
                     onClick={() => removeFromCart(item.book.id)}
                     aria-label={`Quitar ${item.book.title} del carrito`}
-                    className="rounded p-1 text-slate-400 hover:text-red-700"
+                    className="flex items-center justify-center rounded p-1 text-slate-400 touch-target hover:text-red-700"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -159,7 +159,11 @@ const CartCheckoutDialog: React.FC = () => {
               </li>
             ))}
             <li>
-              <button type="button" onClick={clearCart} className="text-xs text-slate-500 hover:text-red-700">
+              <button
+                type="button"
+                onClick={clearCart}
+                className="text-xs text-slate-500 touch-target hover:text-red-700"
+              >
                 Vaciar carrito
               </button>
             </li>

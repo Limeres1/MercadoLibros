@@ -3,6 +3,23 @@
 
 @custom-variant reader-dark (&:where([data-reader-theme='dark'], [data-reader-theme='dark'] *));
 
+@custom-variant touch {
+  @media (width < 48rem) {
+    @slot;
+  }
+
+  @media (pointer: coarse) {
+    @slot;
+  }
+}
+
+@utility touch-target {
+  @variant touch {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
 @layer base {
   body {
     font-family:
@@ -10,6 +27,53 @@
       system-ui,
       -apple-system,
       sans-serif;
+  }
+}
+
+@media (width < 48rem), (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+@media (width < 48rem) {
+  .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .stack-table tr {
+    padding-block: 0.75rem;
+  }
+
+  .stack-table td {
+    padding-block: 0.25rem;
+    max-width: none;
+    text-align: left;
+  }
+
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-slate-500);
   }
 }
 

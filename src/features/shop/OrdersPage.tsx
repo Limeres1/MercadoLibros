@@ -214,7 +214,7 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, isHighlighted, isSyncing, 
           {order.status === 'paid' && hasDigital && (
             <Link
               to={ROUTES.library}
-              className="flex items-center gap-1.5 font-semibold text-amber-700 hover:underline"
+              className="flex items-center gap-1.5 font-semibold text-amber-700 touch-target hover:underline"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               Leer en mi biblioteca

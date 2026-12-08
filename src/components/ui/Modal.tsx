@@ -49,7 +49,7 @@ export const Modal: React.FC<ModalProps> = ({
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={`relative w-full shadow-2xl overflow-hidden border flex flex-col max-h-[92vh] outline-none ${className}`}
+        className={`relative w-full shadow-2xl overflow-y-auto overscroll-contain border flex flex-col max-h-[92dvh] outline-none ${className}`}
       >
         {children}
       </div>

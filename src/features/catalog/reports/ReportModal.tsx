@@ -43,7 +43,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ target: reportTarget, 
         <button
           onClick={onClose}
           aria-label="Cerrar"
-          className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
+          className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 flex items-center justify-center touch-target transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -94,14 +94,14 @@ export const ReportModal: React.FC<ReportModalProps> = ({ target: reportTarget, 
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl"
+            className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl touch-target"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-rose-600/25 transition-all"
+            className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 touch-target shadow-md shadow-rose-600/25 transition-all"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Enviar Denuncia</span>

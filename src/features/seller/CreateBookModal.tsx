@@ -347,7 +347,7 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
         <button
           onClick={onClose}
           aria-label="Cerrar"
-          className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
+          className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 flex items-center justify-center touch-target transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -552,7 +552,7 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
                   className={FILE_INPUT_CLASS}
                 />
                 <FileFeedback status={coverStatus} id={ids.coverHelp} />
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[11px] text-slate-500">O elegí una genérica:</span>
                   {SAMPLE_COVERS.map((cover, index) => (
                     <button
@@ -564,7 +564,7 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
                         setCoverUrl(cover);
                         setCoverStatus(IDLE);
                       }}
-                      className="w-6 h-8 rounded border border-slate-200 overflow-hidden hover:ring-2 hover:ring-emerald-500 aria-pressed:ring-2 aria-pressed:ring-emerald-600"
+                      className="w-6 h-8 touch-target rounded border border-slate-200 overflow-hidden hover:ring-2 hover:ring-emerald-500 aria-pressed:ring-2 aria-pressed:ring-emerald-600"
                     >
                       <img src={cover} alt="" className="w-full h-full object-cover" />
                     </button>
@@ -672,7 +672,7 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
               onClick={handleGenerate}
               disabled={isGenerating || !title.trim()}
               aria-describedby={ids.aiStatus}
-              className="flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800 transition-colors hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs touch-target font-bold text-indigo-800 transition-colors hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isGenerating ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -743,18 +743,20 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
           type="button"
           disabled={isSubmitting}
           onClick={onClose}
-          className="px-4 py-2.5 text-slate-600 hover:bg-slate-200 rounded-xl text-xs font-medium transition-colors"
+          className="px-4 py-2.5 text-slate-600 hover:bg-slate-200 rounded-xl text-xs font-medium touch-target transition-colors"
         >
           Cancelar
         </button>
 
-        <div className="flex items-center gap-2">
-          {isSubmitting && <Loader2 className="w-4 h-4 animate-spin text-emerald-600" aria-label="Guardando" />}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-sm:w-full max-sm:flex-col max-sm:items-stretch">
+          {isSubmitting && (
+            <Loader2 className="w-4 h-4 animate-spin text-emerald-600 max-sm:self-center" aria-label="Guardando" />
+          )}
           <button
             type="button"
             disabled={isBusy}
             onClick={() => handleSubmit(false)}
-            className="px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            className="px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 touch-target transition-colors disabled:opacity-50"
           >
             <Save className="w-4 h-4 text-slate-600" aria-hidden="true" />
             Guardar borrador
@@ -763,7 +765,7 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
             type="button"
             disabled={isBusy}
             onClick={() => handleSubmit(true)}
-            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-emerald-600/25 transition-all disabled:opacity-50"
+            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 touch-target shadow-md shadow-emerald-600/25 transition-all disabled:opacity-50"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
             Enviar a revisión

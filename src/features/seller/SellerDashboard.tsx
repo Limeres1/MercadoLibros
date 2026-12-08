@@ -46,7 +46,7 @@ export const SellerDashboard: React.FC = () => {
 
         <button
           onClick={() => setEditor({ book: null })}
-          className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-emerald-600/20 transition-all hover:scale-102"
+          className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 touch-target shadow-md shadow-emerald-600/20 transition-all hover:scale-102"
         >
           <Plus className="w-4 h-4" />
           <span>Publicar Nuevo Libro</span>
@@ -79,20 +79,37 @@ export const SellerDashboard: React.FC = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table data-testid="books-table" className="w-full text-left text-xs text-slate-600">
-              <thead className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100 font-semibold">
-                <tr>
-                  <th className="px-6 py-3.5">Libro</th>
-                  <th className="px-6 py-3.5">Precio</th>
-                  <th className="px-6 py-3.5">Estado</th>
-                  <th className="px-6 py-3.5">Ventas</th>
-                  <th className="px-6 py-3.5 text-right">Acciones</th>
+            <table
+              role="table"
+              data-testid="books-table"
+              className="stack-table w-full text-left text-xs text-slate-600"
+            >
+              <thead
+                role="rowgroup"
+                className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100 font-semibold"
+              >
+                <tr role="row">
+                  <th role="columnheader" className="px-6 py-3.5">
+                    Libro
+                  </th>
+                  <th role="columnheader" className="px-6 py-3.5">
+                    Precio
+                  </th>
+                  <th role="columnheader" className="px-6 py-3.5">
+                    Estado
+                  </th>
+                  <th role="columnheader" className="px-6 py-3.5">
+                    Ventas
+                  </th>
+                  <th role="columnheader" className="px-6 py-3.5 text-right">
+                    Acciones
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody role="rowgroup" className="divide-y divide-slate-100">
                 {sellerBooks.map(book => (
-                  <tr key={book.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="px-6 py-4">
+                  <tr role="row" key={book.id} className="hover:bg-slate-50/60 transition-colors">
+                    <td role="cell" className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <img
                           src={book.coverUrl}
@@ -107,9 +124,11 @@ export const SellerDashboard: React.FC = () => {
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 font-bold text-slate-900">${book.price.toFixed(2)}</td>
+                    <td role="cell" data-label="Precio" className="px-6 py-4 font-bold text-slate-900">
+                      ${book.price.toFixed(2)}
+                    </td>
 
-                    <td className="px-6 py-4">
+                    <td role="cell" data-label="Estado" className="px-6 py-4">
                       <div className="space-y-1">
                         {book.status === 'published' && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
@@ -161,17 +180,17 @@ export const SellerDashboard: React.FC = () => {
                       </div>
                     </td>
 
-                    <td className="px-6 py-4">
+                    <td role="cell" data-label="Ventas" className="px-6 py-4">
                       <span className="font-bold text-slate-800">{book.salesCount || 0}</span>
                       <span className="text-slate-400 text-[11px]"> ventas</span>
                     </td>
 
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td role="cell" className="px-6 py-4 text-right">
+                      <div className="flex items-center justify-end gap-1.5 max-md:justify-start">
                         {(book.status === 'draft' || book.status === 'rejected') && (
                           <button
                             onClick={() => handleSendDraftForReview(book)}
-                            className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold transition-colors"
+                            className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold touch-target transition-colors"
                             title="Enviar a revisión del administrador"
                           >
                             Enviar a Revisión
@@ -181,21 +200,22 @@ export const SellerDashboard: React.FC = () => {
                         <button
                           data-testid={`edit-book-${book.id}`}
                           onClick={() => handleEdit(book)}
-                          className="p-1.5 text-slate-600 hover:text-amber-600 hover:bg-slate-100 rounded-lg transition-colors"
+                          className="p-1.5 text-slate-600 hover:text-amber-600 hover:bg-slate-100 rounded-lg flex items-center justify-center touch-target transition-colors"
                           title="Editar libro propio"
+                          aria-label={`Editar ${book.title}`}
                         >
-                          <Edit3 className="w-4 h-4" />
+                          <Edit3 className="w-4 h-4" aria-hidden="true" />
                         </button>
 
                         {book.status === 'published' && (
                           <button
                             data-testid={`withdraw-book-${book.id}`}
                             onClick={() => setBookToWithdraw(book)}
-                            className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+                            className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-center touch-target transition-colors"
                             title="Retirar de la venta"
                             aria-label={`Retirar de la venta ${book.title}`}
                           >
-                            <Archive className="w-4 h-4" />
+                            <Archive className="w-4 h-4" aria-hidden="true" />
                           </button>
                         )}
                       </div>
@@ -226,7 +246,7 @@ export const SellerDashboard: React.FC = () => {
                 type="button"
                 disabled={isWithdrawing}
                 onClick={() => setBookToWithdraw(null)}
-                className="rounded-xl px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                className="rounded-xl px-4 py-2 text-xs font-medium text-slate-600 touch-target hover:bg-slate-100"
               >
                 Cancelar
               </button>
@@ -234,7 +254,7 @@ export const SellerDashboard: React.FC = () => {
                 type="button"
                 disabled={isWithdrawing}
                 onClick={confirmWithdraw}
-                className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-700 disabled:opacity-50"
+                className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white touch-target hover:bg-slate-700 disabled:opacity-50"
               >
                 {isWithdrawing ? 'Retirando…' : 'Retirar de la venta'}
               </button>
