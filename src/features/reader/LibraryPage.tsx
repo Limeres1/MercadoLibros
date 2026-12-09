@@ -1,11 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router';
-import { Bookmark, BookOpen, Calendar, Library, Star } from 'lucide-react';
+import { Bookmark, BookOpen, Calendar, CircleCheck, Download, Library, Star } from 'lucide-react';
 
 import { paths, ROUTES } from '@/constants/routes';
 import { useSession } from '@/features/auth/SessionProvider';
 import { useBooksByIds } from '@/features/catalog/BooksProvider';
 import { useLibrary } from '@/features/reader/LibraryProvider';
+import { useOfflineBooks } from '@/features/reader/useOfflineBooks';
 import { readingProgress } from '@/lib/readerPagination';
 import { LibraryItem } from '@/types';
 
@@ -13,6 +14,7 @@ export const LibraryPage: React.FC = () => {
   const { currentUser } = useSession();
   const { items: userLibraryItems } = useLibrary();
   const { books } = useBooksByIds(userLibraryItems.map(item => item.bookId));
+  const { savedIds, downloadingId, downloadBook } = useOfflineBooks(userLibraryItems);
   const navigate = useNavigate();
 
   if (!currentUser) {
@@ -133,6 +135,22 @@ export const LibraryPage: React.FC = () => {
                     ></div>
                   </div>
                 </div>
+
+                {savedIds.has(item.bookId) ? (
+                  <p className="flex items-center justify-center gap-1.5 text-xs font-semibold text-emerald-700">
+                    <CircleCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Disponible sin conexión</span>
+                  </p>
+                ) : (
+                  <button
+                    onClick={() => downloadBook(item)}
+                    disabled={downloadingId === item.bookId}
+                    className="w-full py-2.5 touch-target border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+                  >
+                    <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{downloadingId === item.bookId ? 'Descargando…' : 'Descargar para leer sin conexión'}</span>
+                  </button>
+                )}
 
                 <div className="flex items-center gap-2 pt-1">
                   <button

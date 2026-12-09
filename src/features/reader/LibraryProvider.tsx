@@ -84,12 +84,13 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const saveItem = (bookId: string, changes: { lastReadPage?: number; bookmarks?: FieldValue }) => {
     if (!userId) return Promise.resolve(false);
-    return updateDoc(doc(firestoreRefs.library(userId), bookId), changes)
+    const saved = updateDoc(doc(firestoreRefs.library(userId), bookId), changes)
       .then(() => true)
       .catch(error => {
         showToast(getErrorMessage(error), 'error');
         return false;
       });
+    return navigator.onLine ? saved : Promise.resolve(true);
   };
 
   const updateReadingProgress = (bookId: string, page: number) => {
