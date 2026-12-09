@@ -17,6 +17,7 @@ import {
   User,
 } from 'lucide-react';
 
+import { InstallAppButton } from '@/components/layout/InstallAppButton';
 import { ROUTES, SEARCH_PARAM } from '@/constants/routes';
 import { useAuthModal } from '@/features/auth/AuthModalProvider';
 import { useSession } from '@/features/auth/SessionProvider';
@@ -263,6 +264,11 @@ export const Navbar: React.FC = () => {
                           <span>Panel de Moderación Admin</span>
                         </button>
                       )}
+                      <InstallAppButton
+                        role="menuitem"
+                        onInstall={() => setIsUserMenuOpen(false)}
+                        className={`${menuItemClass} [&>svg]:text-slate-400`}
+                      />
                     </div>
 
                     <div className="border-t border-slate-100 pt-1">
