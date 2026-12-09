@@ -21,9 +21,9 @@ export const LibraryPage: React.FC = () => {
     return (
       <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 p-8 space-y-4">
         <Library className="w-16 h-16 text-slate-300 mx-auto" />
-        <h3 className="text-xl font-bold text-slate-900">Inicia sesión para ver tu biblioteca</h3>
+        <h3 className="text-xl font-bold text-slate-900">Iniciá sesión para ver tu biblioteca</h3>
         <p className="text-xs text-slate-500 max-w-sm mx-auto">
-          Accede a tus libros adquiridos, continúa tu lectura donde la dejaste y consulta tus marcadores personales.
+          Accedé a tus libros adquiridos, continuá tu lectura donde la dejaste y consultá tus marcadores personales.
         </p>
       </div>
     );
