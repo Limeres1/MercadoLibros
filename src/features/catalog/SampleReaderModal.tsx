@@ -8,6 +8,7 @@ import { isOutOfStock } from '@/features/catalog/catalogFilters';
 import { useFavorites } from '@/features/catalog/favorites/FavoritesProvider';
 import { useCart } from '@/features/shop/CartProvider';
 import { useShareLink } from '@/hooks/useShareLink';
+import { formatPrice } from '@/lib/format';
 import { Book } from '@/types';
 
 interface SampleReaderModalProps {
@@ -119,7 +120,7 @@ export const SampleReaderModal: React.FC<SampleReaderModalProps> = ({ book, onCl
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-sm font-bold touch-target shadow-md shadow-amber-600/20 transition-all enabled:hover:scale-102 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <ShoppingBag className="w-4 h-4" />
-              <span>{canBuy ? `Comprar por $${book.price.toFixed(2)}` : 'No disponible para comprar'}</span>
+              <span>{canBuy ? `Comprar por ${formatPrice(book.price)}` : 'No disponible para comprar'}</span>
             </button>
           </div>
         )}
