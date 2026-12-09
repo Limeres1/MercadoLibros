@@ -24,3 +24,5 @@ export const isPaymentOption = (value: unknown): value is PaymentOption =>
   typeof value === 'string' && value in PAYMENT_OPTIONS;
 
 export const PAYMENT_SYNC_INTERVAL_MS = 5000;
+
+export const OFFLINE_PAYMENT_MESSAGE = 'Necesitás conexión para pagar';

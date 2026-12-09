@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { API_ROUTES } from '@/constants/api';
-import { PaymentOption } from '@/constants/payments';
+import { OFFLINE_PAYMENT_MESSAGE, PaymentOption } from '@/constants/payments';
 import { useRequireLogin } from '@/features/auth/useRequireLogin';
 import { useCart } from '@/features/shop/CartProvider';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { API_ERRORS, ApiError, postApi } from '@/services/api';
 import { GeoPoint } from '@/services/geocoding';
 
@@ -17,6 +18,7 @@ export function useCheckout() {
   const requireLogin = useRequireLogin();
   const navigate = useNavigate();
   const { cart, closeCart, findStockProblem } = useCart();
+  const isOnline = useOnlineStatus();
   const [isStarting, setIsStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,6 +28,10 @@ export function useCheckout() {
     shippingLocation: GeoPoint | null,
   ) => {
     if (!requireLogin('Iniciá sesión para finalizar la compra.')) return;
+    if (!isOnline) {
+      setError(OFFLINE_PAYMENT_MESSAGE);
+      return;
+    }
     if (cart.length === 0) {
       setError('Tu carrito está vacío.');
       return;

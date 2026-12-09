@@ -129,6 +129,40 @@ describe('bookmark interactions', () => {
 });
 
 describe('full text and page navigation', () => {
+  it('turns pages on a horizontal swipe through the same path as the buttons', () => {
+    state.item = { ...state.item!, lastReadPage: 1, totalPages: 3 };
+    state.text = twoPerPage('Uno.\n\nDos.\n\nTres.\n\nCuatro.\n\nCinco.');
+    renderReader();
+    const content = screen.getByRole('region', { name: 'Texto del libro' });
+    const slider = screen.getByRole('slider', { name: 'Página de lectura' });
+    const point = (clientX: number, clientY: number) => ({ clientX, clientY });
+    const drag = (from: ReturnType<typeof point>, to: ReturnType<typeof point>) => {
+      fireEvent.touchStart(content, { touches: [from] });
+      fireEvent.touchEnd(content, { touches: [], changedTouches: [to] });
+    };
+
+    drag(point(300, 300), point(100, 320));
+    expect(slider).toHaveValue('2');
+    expect(state.updateProgress).toHaveBeenLastCalledWith('purchased-book', 2);
+
+    drag(point(200, 500), point(180, 100));
+    expect(slider).toHaveValue('2');
+
+    fireEvent.touchStart(content, { touches: [point(300, 300)] });
+    fireEvent.touchStart(content, { touches: [point(300, 300), point(200, 200)] });
+    fireEvent.touchEnd(content, { touches: [], changedTouches: [point(100, 300)] });
+    expect(slider).toHaveValue('2');
+
+    const selection = vi.spyOn(window, 'getSelection').mockReturnValue({ isCollapsed: false } as Selection);
+    drag(point(300, 300), point(100, 300));
+    expect(slider).toHaveValue('2');
+    selection.mockRestore();
+
+    drag(point(100, 300), point(300, 300));
+    expect(slider).toHaveValue('1');
+    expect(state.updateProgress).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps the chosen page when an older Firestore position arrives, then restores the saved page on reopen', () => {
     state.item = { ...state.item!, lastReadPage: 1, totalPages: 3 };
     state.text = twoPerPage('Uno.\n\nDos.\n\nTres.\n\nCuatro.\n\nCinco.');

@@ -5,6 +5,7 @@ import { useToast } from '@/components/ui/Toast';
 import { API_ROUTES } from '@/constants/api';
 import { PAYMENT_SYNC_INTERVAL_MS } from '@/constants/payments';
 import { useSession } from '@/features/auth/SessionProvider';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { createSafeContext } from '@/lib/createSafeContext';
 import { postApi } from '@/services/api';
 import { firestoreRefs } from '@/services/firestore';
@@ -33,6 +34,7 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const userId = currentUser?.id;
+  const isOnline = useOnlineStatus();
 
   useEffect(() => {
     showToastRef.current = showToast;
@@ -73,7 +75,7 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     .join('|');
 
   useEffect(() => {
-    if (!awaitingIds) return;
+    if (!awaitingIds || !isOnline) return;
     const orderIds = awaitingIds.split('|');
     const sync = () => {
       if (document.visibilityState !== 'visible') return;
@@ -88,7 +90,7 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       window.removeEventListener('focus', sync);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, [awaitingIds]);
+  }, [awaitingIds, isOnline]);
 
   return <Provider value={{ orders, isLoading }}>{children}</Provider>;
 };
