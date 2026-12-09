@@ -42,22 +42,19 @@ export async function createPreference(
 ) {
   const isPublicUrl = origin.startsWith('https://');
   const returnUrl = `${origin}${ROUTES.orders}?${new URLSearchParams({ [ORDER_PARAM]: orderId })}`;
-  const preference = await request<{ id: string; init_point: string; sandbox_init_point?: string }>(
-    '/checkout/preferences',
-    {
-      method: 'POST',
-      body: JSON.stringify({
-        items: items.map(item => ({ ...item, currency_id: process.env.MP_CURRENCY || 'ARS' })),
-        external_reference: orderId,
-        payment_methods: { excluded_payment_types: excludedPaymentTypes.map(id => ({ id })) },
-        back_urls: { success: returnUrl, failure: returnUrl, pending: returnUrl },
-        expires: true,
-        expiration_date_to: new Date(Date.now() + PREFERENCE_LIFETIME_MS).toISOString(),
-        ...(isPublicUrl ? { auto_return: 'approved', notification_url: `${origin}${API_ROUTES.paymentWebhook}` } : {}),
-      }),
-    },
-  );
-  return { preferenceId: preference.id, checkoutUrl: preference.sandbox_init_point ?? preference.init_point };
+  const preference = await request<{ id: string; init_point: string }>('/checkout/preferences', {
+    method: 'POST',
+    body: JSON.stringify({
+      items: items.map(item => ({ ...item, currency_id: process.env.MP_CURRENCY || 'ARS' })),
+      external_reference: orderId,
+      payment_methods: { excluded_payment_types: excludedPaymentTypes.map(id => ({ id })) },
+      back_urls: { success: returnUrl, failure: returnUrl, pending: returnUrl },
+      expires: true,
+      expiration_date_to: new Date(Date.now() + PREFERENCE_LIFETIME_MS).toISOString(),
+      ...(isPublicUrl ? { auto_return: 'approved', notification_url: `${origin}${API_ROUTES.paymentWebhook}` } : {}),
+    }),
+  });
+  return { preferenceId: preference.id, checkoutUrl: preference.init_point };
 }
 
 export async function expirePreference(preferenceId: string) {
