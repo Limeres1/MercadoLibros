@@ -582,7 +582,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
           <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
             {currentBookmarks.length === 0 ? (
               <p className="text-xs text-slate-500 reader-dark:text-slate-400 text-center py-4">
-                No tienes marcadores guardados aún en este libro.
+                Todavía no tenés marcadores guardados en este libro.
               </p>
             ) : (
               currentBookmarks.map(bm => (
