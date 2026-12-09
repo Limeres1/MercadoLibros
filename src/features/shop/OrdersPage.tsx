@@ -9,15 +9,18 @@ import {
   PackageCheck,
   RefreshCw,
   Truck,
+  WifiOff,
   XCircle,
 } from 'lucide-react';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { API_ROUTES } from '@/constants/api';
+import { OFFLINE_PAYMENT_MESSAGE } from '@/constants/payments';
 import { ORDER_PARAM, ROUTES } from '@/constants/routes';
 import { BOOK_CONDITION_LABELS } from '@/constants/statuses';
 import { useOrders } from '@/features/shop/OrdersProvider';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { formatDate, formatPrice } from '@/lib/format';
 import { API_ERRORS, ApiError, postApi } from '@/services/api';
 import { Order, OrderStatus } from '@/types';
@@ -59,6 +62,7 @@ export const OrdersPage: React.FC = () => {
   const [syncingOrderId, setSyncingOrderId] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const syncedRef = useRef<string | null>(null);
+  const isOnline = useOnlineStatus();
 
   const syncPayment = async (orderId: string) => {
     setSyncingOrderId(orderId);
@@ -73,10 +77,10 @@ export const OrdersPage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!returnedOrderId || syncedRef.current === returnedOrderId) return;
+    if (!isOnline || !returnedOrderId || syncedRef.current === returnedOrderId) return;
     syncedRef.current = returnedOrderId;
     syncPayment(returnedOrderId);
-  }, [returnedOrderId]);
+  }, [isOnline, returnedOrderId]);
 
   if (isLoading && orders.length === 0) return <PageLoader />;
 
@@ -92,6 +96,16 @@ export const OrdersPage: React.FC = () => {
         </p>
       </header>
 
+      {!isOnline && (
+        <p
+          role="status"
+          className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700"
+        >
+          <WifiOff className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+          Sin conexión: estos son los pedidos guardados en este dispositivo y pueden estar desactualizados.
+        </p>
+      )}
+
       {returnedOrder && (
         <div role="status" className={`rounded-xl border px-4 py-3 ${RESULT_MESSAGES[returnedOrder.status].className}`}>
           <p className="font-semibold">
@@ -103,7 +117,7 @@ export const OrdersPage: React.FC = () => {
         </div>
       )}
 
-      {syncError && (
+      {syncError && isOnline && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
           {syncError}
         </p>
@@ -131,6 +145,7 @@ export const OrdersPage: React.FC = () => {
               order={order}
               isHighlighted={order.id === returnedOrderId}
               isSyncing={syncingOrderId === order.id}
+              isOnline={isOnline}
               onSync={() => syncPayment(order.id)}
             />
           ))}
@@ -144,10 +159,11 @@ interface OrderCardProps {
   order: Order;
   isHighlighted: boolean;
   isSyncing: boolean;
+  isOnline: boolean;
   onSync: () => void;
 }
 
-const OrderCard: React.FC<OrderCardProps> = ({ order, isHighlighted, isSyncing, onSync }) => {
+const OrderCard: React.FC<OrderCardProps> = ({ order, isHighlighted, isSyncing, isOnline, onSync }) => {
   const badge = STATUS_BADGES[order.status];
   const BadgeIcon = badge.icon;
   const hasDigital = order.items.some(item => item.condition === 'digital');
@@ -225,8 +241,8 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, isHighlighted, isSyncing, 
               <button
                 type="button"
                 onClick={onSync}
-                disabled={isSyncing}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:border-slate-400 disabled:opacity-60"
+                disabled={isSyncing || !isOnline}
+                className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 touch-target hover:border-slate-400 disabled:opacity-60"
               >
                 {isSyncing ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -235,14 +251,23 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, isHighlighted, isSyncing, 
                 )}
                 Verificar pago
               </button>
-              {order.checkoutUrl && (
-                <a
-                  href={order.checkoutUrl}
-                  className="rounded-lg bg-sky-600 px-3 py-1.5 font-semibold text-white hover:bg-sky-700"
-                >
-                  Pagar
-                </a>
-              )}
+              {order.checkoutUrl &&
+                (isOnline ? (
+                  <a
+                    href={order.checkoutUrl}
+                    className="flex items-center rounded-lg bg-sky-600 px-3 py-1.5 font-semibold text-white touch-target hover:bg-sky-700"
+                  >
+                    Pagar
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="rounded-lg bg-slate-300 px-3 py-1.5 font-semibold text-slate-700 touch-target"
+                  >
+                    {OFFLINE_PAYMENT_MESSAGE}
+                  </button>
+                ))}
             </>
           )}
         </div>

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Loader2, Lock, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, Lock, Minus, Plus, ShoppingBag, Trash2, WifiOff, X } from 'lucide-react';
 
 import { Modal } from '@/components/ui/Modal';
-import { DEFAULT_PAYMENT_OPTION, PAYMENT_OPTIONS, PaymentOption } from '@/constants/payments';
+import { DEFAULT_PAYMENT_OPTION, OFFLINE_PAYMENT_MESSAGE, PAYMENT_OPTIONS, PaymentOption } from '@/constants/payments';
 import { BOOK_CONDITION_LABELS, SHIPPING_COST } from '@/constants/statuses';
 import { useAuthModal } from '@/features/auth/AuthModalProvider';
 import { useSession } from '@/features/auth/SessionProvider';
@@ -10,6 +10,7 @@ import { AddressPicker, formatShippingAddress, ShippingAddress } from '@/feature
 import { getMaxQuantity, useCart } from '@/features/shop/CartProvider';
 import { useOrders } from '@/features/shop/OrdersProvider';
 import { useCheckout } from '@/features/shop/useCheckout';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { formatPrice } from '@/lib/format';
 
 export const CartCheckoutModal: React.FC = () => {
@@ -22,6 +23,7 @@ const CartCheckoutDialog: React.FC = () => {
   const { startCheckout, isStarting, error, clearError } = useCheckout();
   const { currentUser } = useSession();
   const { openAuth } = useAuthModal();
+  const isOnline = useOnlineStatus();
 
   const [step, setStep] = useState<'cart' | 'checkout'>('cart');
   const { orders } = useOrders();
@@ -247,7 +249,17 @@ const CartCheckoutDialog: React.FC = () => {
             </div>
           </dl>
 
-          {step === 'cart' ? (
+          {!isOnline ? (
+            <button
+              key="offline"
+              type="button"
+              disabled
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-300 py-3 text-sm font-bold text-slate-700"
+            >
+              <WifiOff className="h-4 w-4" aria-hidden="true" />
+              {OFFLINE_PAYMENT_MESSAGE}
+            </button>
+          ) : step === 'cart' ? (
             <button
               key="continue"
               type="button"

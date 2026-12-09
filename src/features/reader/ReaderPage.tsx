@@ -27,7 +27,9 @@ import { resolveReaderAccess } from '@/features/reader/offlineReading';
 import { useReaderSettings } from '@/features/reader/useReaderSettings';
 import { useCloseOnBack } from '@/hooks/useCloseOnBack';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useWakeLock } from '@/hooks/useWakeLock';
 import { paginateReaderText, readingProgress } from '@/lib/readerPagination';
+import { resolveSwipe, SwipePoint } from '@/lib/readerSwipe';
 import { ApiError, postApi } from '@/services/api';
 import { Book, Bookmark, LibraryItem } from '@/types';
 
@@ -139,10 +141,13 @@ const PurchasedReader: React.FC<{ book: Book; libraryItem: LibraryItem }> = ({ b
         description={syncError}
         action={
           <div className="flex justify-center gap-4">
-            <button onClick={() => setSyncAttempt(attempt => attempt + 1)} className="text-amber-700 font-semibold">
+            <button
+              onClick={() => setSyncAttempt(attempt => attempt + 1)}
+              className="text-amber-700 font-semibold touch-target"
+            >
               Reintentar
             </button>
-            <button onClick={() => navigate(ROUTES.library)} className="text-amber-700 font-semibold">
+            <button onClick={() => navigate(ROUTES.library)} className="text-amber-700 font-semibold touch-target">
               Volver a la biblioteca
             </button>
           </div>
@@ -167,6 +172,8 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
   const [currentPage, setCurrentPage] = useState(1);
   const hasNavigatedRef = useRef(false);
   const contentRef = useRef<HTMLElement>(null);
+  const swipeStartRef = useRef<SwipePoint | null>(null);
+  useWakeLock();
   const [showSettings, setShowSettings] = useState(false);
   const [showBookmarksList, setShowBookmarksList] = useState(false);
   useCloseOnBack(showSettings || showBookmarksList, () => {
@@ -222,6 +229,20 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [closeReader, currentPage, handlePageChange]);
+
+  const handleTouchStart = (event: React.TouchEvent) => {
+    const [touch] = Array.from(event.touches);
+    swipeStartRef.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || event.touches.length > 0 || window.getSelection()?.isCollapsed === false) return;
+    const [touch] = Array.from(event.changedTouches);
+    const direction = resolveSwipe(start, { x: touch.clientX, y: touch.clientY });
+    if (direction) handlePageChange(currentPage + (direction === 'next' ? 1 : -1));
+  };
 
   const currentBookmarks: Bookmark[] = libraryItem.bookmarks;
 
@@ -576,7 +597,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
                       handlePageChange(bm.page);
                       setShowBookmarksList(false);
                     }}
-                    className="flex-1 min-w-0 text-left cursor-pointer"
+                    className="flex-1 min-w-0 text-left cursor-pointer touch-target"
                   >
                     <span className="flex items-center gap-1.5 mb-1">
                       <span className="px-1.5 py-0.5 rounded bg-amber-100 reader-dark:bg-amber-900/60 text-amber-800 reader-dark:text-amber-200 font-bold text-[10px]">
@@ -608,7 +629,16 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
         </div>
       )}
 
-      <section ref={contentRef} aria-label="Texto del libro" className="flex-1 overflow-y-auto flex p-4 sm:p-8">
+      <section
+        ref={contentRef}
+        aria-label="Texto del libro"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => {
+          swipeStartRef.current = null;
+        }}
+        className="flex-1 overflow-y-auto flex p-4 sm:p-8"
+      >
         <div className="w-full max-w-2xl m-auto flex flex-col justify-between">
           <div
             style={{ fontSize: `${readerSettings.fontSize}px` }}
