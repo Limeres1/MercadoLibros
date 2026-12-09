@@ -7,6 +7,7 @@ import { useBooksByIds } from '@/features/catalog/BooksProvider';
 import { useFavorites } from '@/features/catalog/favorites/FavoritesProvider';
 import { useCart } from '@/features/shop/CartProvider';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { formatPrice } from '@/lib/format';
 
 export const FavoritesPage: React.FC = () => {
   const { favorites, isLoading, isFromCache, toggleFavorite } = useFavorites();
@@ -30,7 +31,7 @@ export const FavoritesPage: React.FC = () => {
             <h1 className="text-2xl font-black text-slate-900">Mi Lista de Favoritos</h1>
           </div>
           <p className="text-xs text-slate-500">
-            Libros que has guardado para consultar, comparar o comprar más adelante.
+            Libros que guardaste para consultar, comparar o comprar más adelante.
           </p>
         </div>
 
@@ -60,13 +61,13 @@ export const FavoritesPage: React.FC = () => {
       ) : isListUnknown ? null : (
         <div className="text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200 p-8 space-y-3">
           <Heart className="w-12 h-12 text-slate-300 mx-auto" />
-          <h3 className="text-lg font-bold text-slate-800">No tienes libros en favoritos</h3>
+          <h3 className="text-lg font-bold text-slate-800">No tenés libros en favoritos</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Explora el catálogo y presiona el ícono de corazón en cualquier libro para agregarlo a esta lista.
+            Explorá el catálogo y tocá el ícono de corazón en cualquier libro para agregarlo a esta lista.
           </p>
           <button
             onClick={() => navigate(ROUTES.home)}
-            className="px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold transition-colors"
+            className="touch-target px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold transition-colors"
           >
             Explorar Catálogo
           </button>
@@ -90,10 +91,11 @@ export const FavoritesPage: React.FC = () => {
 
                 <button
                   onClick={() => toggleFavorite(book.id)}
-                  className="absolute top-3 right-3 p-2 bg-white/90 hover:bg-white text-rose-500 rounded-full shadow-md backdrop-blur-xs transition-colors"
+                  className="touch-target absolute top-3 right-3 flex items-center justify-center p-2 bg-white/90 hover:bg-white text-rose-500 rounded-full shadow-md backdrop-blur-xs transition-colors"
                   title="Eliminar de favoritos"
+                  aria-label={`Eliminar ${book.title} de favoritos`}
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
@@ -109,10 +111,10 @@ export const FavoritesPage: React.FC = () => {
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                  <span className="font-black text-base text-slate-900">${book.price.toFixed(2)}</span>
+                  <span className="font-black text-base text-slate-900">{formatPrice(book.price)}</span>
                   <button
                     onClick={() => addToCart(book)}
-                    className="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-xs"
+                    className="touch-target px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1 shadow-xs"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
                     <span>Comprar</span>
