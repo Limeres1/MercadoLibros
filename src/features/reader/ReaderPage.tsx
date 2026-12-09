@@ -12,6 +12,7 @@ import {
   Sun,
   Trash2,
   Type,
+  WifiOff,
   X,
 } from 'lucide-react';
 
@@ -22,8 +23,10 @@ import { READER_FONT_SIZE } from '@/constants/reader';
 import { ROUTES } from '@/constants/routes';
 import { useBook, useBookContent } from '@/features/catalog/BooksProvider';
 import { useLibrary } from '@/features/reader/LibraryProvider';
+import { resolveReaderAccess } from '@/features/reader/offlineReading';
 import { useReaderSettings } from '@/features/reader/useReaderSettings';
 import { useCloseOnBack } from '@/hooks/useCloseOnBack';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { paginateReaderText, readingProgress } from '@/lib/readerPagination';
 import { ApiError, postApi } from '@/services/api';
 import { Book, Bookmark, LibraryItem } from '@/types';
@@ -33,8 +36,11 @@ export const ReaderPage: React.FC = () => {
   const { book, isLoading } = useBook(bookId);
   const { getItem, isLoading: isLibraryLoading } = useLibrary();
   const libraryItem = bookId ? getItem(bookId) : undefined;
+  const isOnline = useOnlineStatus();
 
   if (isLibraryLoading || (isLoading && !book)) return <PageLoader />;
+
+  if (libraryItem && !book && !isOnline) return <NotDownloaded />;
 
   if (!book || !libraryItem) {
     return (
@@ -49,18 +55,33 @@ export const ReaderPage: React.FC = () => {
   return <PurchasedReader key={book.id} book={book} libraryItem={libraryItem} />;
 };
 
+const BackToLibrary: React.FC = () => {
+  const navigate = useNavigate();
+  return (
+    <button onClick={() => navigate(ROUTES.library)} className="text-amber-700 font-semibold touch-target">
+      Volver a la biblioteca
+    </button>
+  );
+};
+
+const NotDownloaded: React.FC = () => (
+  <EmptyState
+    icon={WifiOff}
+    title="Este libro no está descargado"
+    description="Conectate a internet para leerlo."
+    action={<BackToLibrary />}
+  />
+);
+
 const PurchasedReader: React.FC<{ book: Book; libraryItem: LibraryItem }> = ({ book, libraryItem }) => {
   const { text, isLoading } = useBookContent(book.id);
   const navigate = useNavigate();
   const pageCount = useMemo(() => paginateReaderText(text || '').length, [text]);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncAttempt, setSyncAttempt] = useState(0);
-  const needsSync =
-    pageCount > 0 &&
-    (libraryItem.totalPages !== pageCount ||
-      !Number.isInteger(libraryItem.lastReadPage) ||
-      libraryItem.lastReadPage < 0 ||
-      libraryItem.lastReadPage > pageCount);
+  const isOnline = useOnlineStatus();
+  const access = resolveReaderAccess(text, libraryItem, pageCount, isOnline);
+  const needsSync = access === 'sync';
 
   useEffect(() => {
     if (isLoading || !needsSync) return;
@@ -85,17 +106,26 @@ const PurchasedReader: React.FC<{ book: Book; libraryItem: LibraryItem }> = ({ b
 
   if (isLoading) return <PageLoader />;
 
-  if (!text?.trim()) {
+  if (access === 'notDownloaded') return <NotDownloaded />;
+
+  if (access === 'needsConnection') {
+    return (
+      <EmptyState
+        icon={WifiOff}
+        title="Necesitamos conexión para preparar este libro"
+        description="Las páginas guardadas no coinciden con el texto. Conectate a internet y volvé a abrirlo."
+        action={<BackToLibrary />}
+      />
+    );
+  }
+
+  if (access === 'empty') {
     return (
       <EmptyState
         icon={BookOpen}
         title="No pudimos cargar el texto completo"
         description="Volvé a intentarlo desde tu biblioteca. Si el problema continúa, contactá al vendedor."
-        action={
-          <button onClick={() => navigate(ROUTES.library)} className="text-amber-700 font-semibold">
-            Volver a la biblioteca
-          </button>
-        }
+        action={<BackToLibrary />}
       />
     );
   }
@@ -121,7 +151,7 @@ const PurchasedReader: React.FC<{ book: Book; libraryItem: LibraryItem }> = ({ b
     );
   }
 
-  return <Reader book={book} libraryItem={libraryItem} contentText={text} />;
+  return <Reader book={book} libraryItem={libraryItem} contentText={text ?? ''} />;
 };
 
 const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: string }> = ({

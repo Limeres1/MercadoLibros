@@ -3,6 +3,7 @@ import {
   deleteField,
   documentId,
   getDoc,
+  getDocFromCache,
   getDocs,
   onSnapshot,
   query,
@@ -162,7 +163,7 @@ export const BooksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const loadBookContent = useCallback(
     (bookId: string) =>
-      getDoc(firestoreRefs.bookContent(bookId))
+      (navigator.onLine ? getDoc : getDocFromCache)(firestoreRefs.bookContent(bookId))
         .then(snapshot => (snapshot.exists() ? snapshot.data().text : null))
         .catch(() => null),
     [],
