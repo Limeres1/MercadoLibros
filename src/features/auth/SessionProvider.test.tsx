@@ -195,4 +195,30 @@ describe('SessionProvider', () => {
     expect(firebase.updateDoc).not.toHaveBeenCalled();
     expect(screen.getByText('Podés destacar hasta 4 libros en tu perfil.')).toBeInTheDocument();
   });
+
+  it('offline: queues the profile change without waiting for the server and says it syncs later', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    firebase.updateDoc.mockReturnValue(new Promise(() => undefined));
+    renderSession();
+    act(() => firebase.authListener(firebaseUser));
+    act(() =>
+      firebase.profileListener(
+        existingDoc({
+          id: 'uid-1',
+          email: 'lectora@test.com',
+          displayName: 'Laura',
+          role: 'buyer',
+          createdAt: new Date().toISOString(),
+        }),
+      ),
+    );
+
+    await act(async () => {
+      await session.updateUserProfile({ bio: 'Leo de noche' });
+    });
+
+    expect(firebase.updateDoc).toHaveBeenCalledWith({ uid: 'uid-1' }, { bio: 'Leo de noche' });
+    expect(screen.getByRole('status')).toHaveTextContent('Se sincroniza cuando vuelva la conexión');
+    vi.restoreAllMocks();
+  });
 });

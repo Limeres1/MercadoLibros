@@ -1,11 +1,13 @@
 import React from 'react';
 import { Heart, Share2, ShoppingBag, Sparkles, X } from 'lucide-react';
 
+import { ManualShareLink } from '@/components/ui/ManualShareLink';
 import { Modal } from '@/components/ui/Modal';
-import { useToast } from '@/components/ui/Toast';
+import { paths } from '@/constants/routes';
 import { isOutOfStock } from '@/features/catalog/catalogFilters';
 import { useFavorites } from '@/features/catalog/favorites/FavoritesProvider';
 import { useCart } from '@/features/shop/CartProvider';
+import { useShareLink } from '@/hooks/useShareLink';
 import { Book } from '@/types';
 
 interface SampleReaderModalProps {
@@ -16,16 +18,18 @@ interface SampleReaderModalProps {
 export const SampleReaderModal: React.FC<SampleReaderModalProps> = ({ book, onClose }) => {
   const { addToCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
-  const { showToast } = useToast();
+  const { share, manualLink } = useShareLink();
 
   const sample = book.sampleText?.trim();
   const canBuy = book.status === 'published' && !isOutOfStock(book);
   const isFav = isFavorite(book.id);
 
-  const handleShare = () => {
-    navigator.clipboard?.writeText(`${window.location.origin}/libro/${book.id}`);
-    showToast('Enlace del libro copiado al portapapeles.', 'info');
-  };
+  const handleShare = () =>
+    share({
+      title: book.title,
+      text: `${book.title}, de ${book.author}`,
+      url: window.location.origin + paths.book(book.id),
+    });
 
   return (
     <Modal
@@ -79,6 +83,7 @@ export const SampleReaderModal: React.FC<SampleReaderModalProps> = ({ book, onCl
             <X className="w-5 h-5" />
           </button>
         </div>
+        <ManualShareLink url={manualLink} className="basis-full" />
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 sm:p-10 font-serif leading-relaxed text-base sm:text-lg text-slate-800 space-y-5 selection:bg-amber-200">
@@ -102,7 +107,7 @@ export const SampleReaderModal: React.FC<SampleReaderModalProps> = ({ book, onCl
             <Sparkles className="w-6 h-6 text-amber-700 mx-auto mb-2" />
             <h4 className="font-bold text-slate-900 text-sm mb-1">Fin del fragmento de muestra</h4>
             <p className="text-xs text-slate-600 max-w-md mx-auto mb-4">
-              ¿Deseas continuar leyendo la obra completa? Adquiere tu ejemplar digital o físico de inmediato.
+              ¿Querés seguir leyendo la obra completa? Comprá tu ejemplar digital o físico ahora.
             </p>
             <button
               disabled={!canBuy}

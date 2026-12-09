@@ -16,8 +16,8 @@ import {
 } from 'lucide-react';
 
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ManualShareLink } from '@/components/ui/ManualShareLink';
 import { PageLoader } from '@/components/ui/PageLoader';
-import { useToast } from '@/components/ui/Toast';
 import { CATALOG_PARAMS, paths, ROUTES } from '@/constants/routes';
 import { BOOK_CONDITION_LABELS } from '@/constants/statuses';
 import { useSession } from '@/features/auth/SessionProvider';
@@ -32,6 +32,7 @@ import { BookReviews } from '@/features/catalog/reviews/BookReviews';
 import { SampleReaderModal } from '@/features/catalog/SampleReaderModal';
 import { useLibrary } from '@/features/reader/LibraryProvider';
 import { getMaxQuantity, useCart } from '@/features/shop/CartProvider';
+import { useShareLink } from '@/hooks/useShareLink';
 import { formatPrice, formatRating } from '@/lib/format';
 import { Book } from '@/types';
 
@@ -74,7 +75,7 @@ export const BookDetailPage: React.FC = () => {
 
 const BookDetail: React.FC<{ book: Book }> = ({ book }) => {
   const requireLogin = useRequireLogin();
-  const { showToast } = useToast();
+  const { share, manualLink } = useShareLink();
   const { addToCart, getCartQuantity, updateCartQuantity, openCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
   const [isSampleOpen, setIsSampleOpen] = useState(false);
@@ -96,19 +97,12 @@ const BookDetail: React.FC<{ book: Book }> = ({ book }) => {
     if (requireLogin('Iniciá sesión para denunciar contenido.')) setReportTarget(target);
   };
 
-  const shareBook = async () => {
-    const url = window.location.origin + paths.book(book.id);
-    if (navigator.share) {
-      await navigator
-        .share({ title: book.title, text: `${book.title}, de ${book.author}`, url })
-        .catch(() => undefined);
-      return;
-    }
-    await navigator.clipboard
-      .writeText(url)
-      .then(() => showToast('Link copiado al portapapeles.', 'success'))
-      .catch(() => showToast('No pudimos copiar el link. Copialo desde la barra del navegador.', 'error'));
-  };
+  const shareBook = () =>
+    share({
+      title: book.title,
+      text: `${book.title}, de ${book.author}`,
+      url: window.location.origin + paths.book(book.id),
+    });
 
   const details = [
     { label: 'Autor', value: book.author },
@@ -297,6 +291,7 @@ const BookDetail: React.FC<{ book: Book }> = ({ book }) => {
                 Compartir
               </button>
             </div>
+            <ManualShareLink url={manualLink} className="mt-3" />
             {book.condition !== 'digital' && cartQuantity > 0 && cartQuantity >= maxQuantity && (
               <p className="mt-3 text-xs text-slate-500">Ya tenés en el carrito todos los ejemplares disponibles.</p>
             )}

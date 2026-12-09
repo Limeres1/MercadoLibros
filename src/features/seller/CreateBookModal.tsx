@@ -33,6 +33,7 @@ import {
 } from '@/features/seller/bookFiles';
 import { KeywordsField } from '@/features/seller/KeywordsField';
 import { useSellerBooks } from '@/features/seller/useSellerBooks';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { Book, BookCondition } from '@/types';
 
 interface CreateBookModalProps {
@@ -118,6 +119,7 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const aiRequestRef = useRef(0);
+  const isOnline = useOnlineStatus();
 
   const [coverStatus, setCoverStatus] = useState<FileStatus>(IDLE);
   const [bookFileStatus, setBookFileStatus] = useState<FileStatus>(IDLE);
@@ -218,6 +220,7 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
   };
 
   const handleGenerate = async () => {
+    if (!isOnline) return;
     const request = ++aiRequestRef.current;
     setAiError(null);
     setIsGenerating(true);
@@ -670,7 +673,7 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
             <button
               type="button"
               onClick={handleGenerate}
-              disabled={isGenerating || !title.trim()}
+              disabled={!isOnline || isGenerating || !title.trim()}
               aria-describedby={ids.aiStatus}
               className="flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs touch-target font-bold text-indigo-800 transition-colors hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -683,7 +686,11 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
             </button>
           </div>
           <div id={ids.aiStatus} aria-live="polite" className="text-[11px]">
-            {aiError ? (
+            {!isOnline ? (
+              <p className="font-medium text-slate-600">
+                La IA necesita conexión a internet. Mientras tanto, podés completar la ficha a mano.
+              </p>
+            ) : aiError ? (
               <p role="alert" className="flex items-start gap-1 font-medium text-rose-700">
                 <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {aiError} Podés completar la ficha a mano.

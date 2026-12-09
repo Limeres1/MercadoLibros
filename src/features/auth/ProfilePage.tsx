@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { ArrowLeft, Award, BookX, ExternalLink, MapPin, Phone, Plus, Trash2, User } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { ArrowLeft, Award, BookX, ExternalLink, MapPin, Phone, Plus, Trash2, User, WifiOff } from 'lucide-react';
 
 import { InstallAppButton } from '@/components/layout/InstallAppButton';
-import { paths } from '@/constants/routes';
+import { paths, ROUTES } from '@/constants/routes';
 import { FAVORITE_SHOWCASE_LIMIT } from '@/constants/statuses';
 import {
   ProfileField,
@@ -14,6 +14,7 @@ import {
 import { useSession } from '@/features/auth/SessionProvider';
 import { useBooksByIds } from '@/features/catalog/BooksProvider';
 import { useFavorites } from '@/features/catalog/favorites/FavoritesProvider';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { UserProfile } from '@/types';
 
 export const ProfilePage: React.FC = () => {
@@ -25,11 +26,13 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
   const { updateUserProfile, updateFavoriteBookIds } = useSession();
   const { favorites } = useFavorites();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isOnline = useOnlineStatus();
 
   const [displayName, setDisplayName] = useState(currentUser.displayName || '');
   const [photoURL, setPhotoURL] = useState(currentUser.photoURL || '');
   const [bio, setBio] = useState(currentUser.bio || '');
-  const [location, setLocation] = useState(currentUser.location || '');
+  const [city, setCity] = useState(currentUser.location || '');
   const [phone, setPhone] = useState(currentUser.phone || '');
   const [isSelectingBook, setIsSelectingBook] = useState(false);
   const [validationErrors, setValidationErrors] = useState<ProfileValidationErrors>({});
@@ -40,7 +43,7 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
 
   const handleSaveProfile = async (event: React.FormEvent) => {
     event.preventDefault();
-    const values: ProfileFormValues = { displayName, photoURL, bio, location, phone };
+    const values: ProfileFormValues = { displayName, photoURL, bio, location: city, phone };
     const errors = validateProfile(values);
     setValidationErrors(errors);
     if (Object.keys(errors).length > 0) return;
@@ -48,9 +51,14 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
       displayName: displayName.trim(),
       photoURL: photoURL.trim(),
       bio: bio.trim(),
-      location: location.trim(),
+      location: city.trim(),
       phone: phone.trim(),
     });
+  };
+
+  const goBack = () => {
+    if (location.key === 'default') navigate(ROUTES.home, { replace: true });
+    else navigate(-1);
   };
 
   const clearValidationError = (field: ProfileField) => {
@@ -95,7 +103,7 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
             </div>
           </div>
           <button
-            onClick={() => navigate(-1)}
+            onClick={goBack}
             aria-label="Volver"
             className="p-1.5 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-100 flex items-center justify-center touch-target transition-colors"
           >
@@ -104,6 +112,16 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
         </div>
 
         <div className="flex-1 p-4 sm:p-6 space-y-6">
+          {!isOnline && (
+            <p
+              role="status"
+              className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-700"
+            >
+              <WifiOff className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+              Sin conexión: ves los datos guardados en este dispositivo. Lo que cambies se guarda acá y se sincroniza
+              cuando vuelvas a conectarte.
+            </p>
+          )}
           <form onSubmit={handleSaveProfile} noValidate className="space-y-4">
             <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-200">
               <img
@@ -190,12 +208,12 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
                   <input
                     id="profile-location"
                     type="text"
-                    value={location}
+                    value={city}
                     maxLength={120}
                     aria-invalid={Boolean(validationErrors.location)}
                     aria-describedby={validationErrors.location ? 'profile-location-error' : undefined}
                     onChange={event => {
-                      setLocation(event.target.value);
+                      setCity(event.target.value);
                       clearValidationError('location');
                     }}
                     placeholder="Ej: Buenos Aires, Argentina"
@@ -253,7 +271,7 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
                   setBio(event.target.value);
                   clearValidationError('bio');
                 }}
-                placeholder="Cuéntale a la comunidad tus géneros predilectos, autores favoritos..."
+                placeholder="Contale a la comunidad tus géneros preferidos, autores favoritos..."
                 className="w-full p-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-amber-500 resize-none"
               />
               {validationErrors.bio && (
@@ -281,7 +299,7 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
                   <span>Mis 4 Libros Favoritos en el Perfil</span>
                 </h4>
                 <p className="text-xs text-slate-500">
-                  Destaca en tu perfil tus {FAVORITE_SHOWCASE_LIMIT} lecturas de cabecera ({selectedFavIds.length}/
+                  Destacá en tu perfil tus {FAVORITE_SHOWCASE_LIMIT} lecturas de cabecera ({selectedFavIds.length}/
                   {FAVORITE_SHOWCASE_LIMIT} seleccionados)
                 </p>
               </div>

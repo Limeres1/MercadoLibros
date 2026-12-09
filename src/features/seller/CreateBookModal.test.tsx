@@ -75,6 +75,22 @@ describe('CreateBookModal', () => {
       await act(async () => fireEvent.click(screen.getByRole('button', { name: /generar con ia/i })));
     };
 
+    it('offline: cannot ask the AI and says it needs a connection', async () => {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+      renderForm();
+      const button = screen.getByRole('button', { name: /generar con ia/i });
+      expect(button).toBeDisabled();
+      expect(screen.getByText(/la ia necesita conexión a internet/i)).toBeInTheDocument();
+      expect(fake.generateBookProposal).not.toHaveBeenCalled();
+
+      vi.restoreAllMocks();
+      act(() => {
+        window.dispatchEvent(new Event('online'));
+      });
+      expect(button).toBeEnabled();
+      expect(screen.queryByText(/la ia necesita conexión a internet/i)).toBeNull();
+    });
+
     it('needs a title before asking the AI', () => {
       render(<CreateBookModal bookToEdit={null} onClose={vi.fn()} />);
       expect(screen.getByRole('button', { name: /generar con ia/i })).toBeDisabled();
