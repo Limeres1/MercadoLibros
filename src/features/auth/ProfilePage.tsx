@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Award, BookX, ExternalLink, MapPin, Phone, Plus, Trash2, User } from 'lucide-react';
 
+import { InstallAppButton } from '@/components/layout/InstallAppButton';
 import { paths } from '@/constants/routes';
 import { FAVORITE_SHOWCASE_LIMIT } from '@/constants/statuses';
 import {
@@ -400,6 +401,8 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
               })}
             </div>
           </div>
+
+          <InstallAppButton className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-100" />
         </div>
       </div>
     </div>

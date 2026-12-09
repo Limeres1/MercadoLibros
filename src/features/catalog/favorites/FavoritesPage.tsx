@@ -1,17 +1,23 @@
 import React from 'react';
 import { useNavigate } from 'react-router';
-import { Heart, ShoppingBag, Trash2 } from 'lucide-react';
+import { Heart, ShoppingBag, Trash2, WifiOff } from 'lucide-react';
 
 import { paths, ROUTES } from '@/constants/routes';
 import { useBooksByIds } from '@/features/catalog/BooksProvider';
 import { useFavorites } from '@/features/catalog/favorites/FavoritesProvider';
 import { useCart } from '@/features/shop/CartProvider';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 
 export const FavoritesPage: React.FC = () => {
-  const { favorites, toggleFavorite } = useFavorites();
-  const { books: favoriteBooks } = useBooksByIds(favorites);
+  const { favorites, isLoading, isFromCache, toggleFavorite } = useFavorites();
+  const { books: favoriteBooks, isLoading: areBooksLoading } = useBooksByIds(favorites);
   const { addToCart } = useCart();
   const navigate = useNavigate();
+  const isOnline = useOnlineStatus();
+
+  const missingCount = favorites.length - favoriteBooks.length;
+  const isPending = isLoading || (areBooksLoading && missingCount > 0);
+  const isListUnknown = !isOnline && (favorites.length === 0 ? isFromCache : missingCount > 0);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -33,7 +39,25 @@ export const FavoritesPage: React.FC = () => {
         </span>
       </div>
 
-      {favoriteBooks.length === 0 ? (
+      {!isPending && isListUnknown && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700"
+        >
+          <WifiOff className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+          <p>
+            {favorites.length === 0
+              ? 'Sin conexión no podemos confirmar tu lista: en este dispositivo no hay favoritos guardados. Conectate a internet para verla completa.'
+              : `${missingCount === 1 ? 'Hay 1 libro' : `Hay ${missingCount} libros`} de tu lista que no se guardaron en este dispositivo. Los vas a ver cuando vuelva la conexión.`}
+          </p>
+        </div>
+      )}
+
+      {favoriteBooks.length > 0 ? null : isPending ? (
+        <p role="status" className="py-16 text-center text-sm text-slate-500">
+          Cargando tus favoritos…
+        </p>
+      ) : isListUnknown ? null : (
         <div className="text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200 p-8 space-y-3">
           <Heart className="w-12 h-12 text-slate-300 mx-auto" />
           <h3 className="text-lg font-bold text-slate-800">No tienes libros en favoritos</h3>
@@ -47,7 +71,9 @@ export const FavoritesPage: React.FC = () => {
             Explorar Catálogo
           </button>
         </div>
-      ) : (
+      )}
+
+      {favoriteBooks.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {favoriteBooks.map(book => (
             <div

@@ -11,6 +11,8 @@ import { FavoriteEntry } from '@/types';
 
 interface FavoritesContextValue {
   favorites: string[];
+  isLoading: boolean;
+  isFromCache: boolean;
   isFavorite: (bookId: string) => boolean;
   toggleFavorite: (bookId: string) => void;
 }
@@ -25,6 +27,8 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const showToastRef = useRef(showToast);
   const [entries, setEntries] = useState<FavoriteEntry[]>([]);
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isFromCache, setIsFromCache] = useState(false);
   const userId = currentUser?.id;
 
   useEffect(() => {
@@ -34,11 +38,20 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   useEffect(() => {
     setEntries([]);
     setLoadedUserId(userId ?? null);
+    setIsLoading(Boolean(userId));
     if (!userId) return;
     return onSnapshot(
       firestoreRefs.favorites(userId),
-      snapshot => setEntries(snapshot.docs.map(favoriteDoc => favoriteDoc.data())),
-      error => showToastRef.current(getErrorMessage(error), 'error'),
+      { includeMetadataChanges: true },
+      snapshot => {
+        setEntries(snapshot.docs.map(favoriteDoc => favoriteDoc.data()));
+        setIsFromCache(snapshot.metadata.fromCache);
+        setIsLoading(false);
+      },
+      error => {
+        showToastRef.current(getErrorMessage(error), 'error');
+        setIsLoading(false);
+      },
     );
   }, [userId]);
 
@@ -51,22 +64,21 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const favoriteRef = doc(firestoreRefs.favorites(user.id), bookId);
     const exists = favorites.includes(bookId);
     const showcase = currentUser?.favoriteBookIds ?? [];
-    const write = exists
-      ? deleteDoc(favoriteRef).then(() =>
-          showcase.includes(bookId)
-            ? updateDoc(firestoreRefs.user(user.id), { favoriteBookIds: showcase.filter(id => id !== bookId) })
-            : undefined,
-        )
-      : setDoc(favoriteRef, { bookId, createdAt: new Date().toISOString() });
-    void write
-      .then(() =>
-        showToastRef.current(
-          exists ? 'Libro removido de favoritos.' : '¡Libro agregado a tus favoritos!',
-          exists ? 'info' : 'success',
-        ),
-      )
-      .catch(error => showToastRef.current(getErrorMessage(error), 'error'));
+    const writes = exists
+      ? [
+          deleteDoc(favoriteRef),
+          ...(showcase.includes(bookId)
+            ? [updateDoc(firestoreRefs.user(user.id), { favoriteBookIds: showcase.filter(id => id !== bookId) })]
+            : []),
+        ]
+      : [setDoc(favoriteRef, { bookId, createdAt: new Date().toISOString() })];
+    const message = exists ? 'Libro removido de favoritos.' : '¡Libro agregado a tus favoritos!';
+    showToastRef.current(
+      navigator.onLine ? message : `${message} Se va a sincronizar cuando vuelva la conexión.`,
+      exists ? 'info' : 'success',
+    );
+    void Promise.all(writes).catch(error => showToastRef.current(getErrorMessage(error), 'error'));
   };
 
-  return <Provider value={{ favorites, isFavorite, toggleFavorite }}>{children}</Provider>;
+  return <Provider value={{ favorites, isLoading, isFromCache, isFavorite, toggleFavorite }}>{children}</Provider>;
 };
