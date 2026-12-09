@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.mercado_libros.twa",
+      "sha256_cert_fingerprints": [
+        "DF:7E:EE:E6:BB:02:B1:5C:58:45:6E:37:3A:E8:E5:59:0B:AC:42:2A:F6:F9:F2:C6:1C:AA:B3:AC:66:8A:A6:43"
+      ]
+    }
+  }
+]
