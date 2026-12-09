@@ -219,7 +219,7 @@ describe('full text and page navigation', () => {
     expect(previous).toBeDisabled();
     expect(slider).toHaveValue('1');
     expect(screen.getByText(/Párrafo uno/)).toHaveTextContent('Párrafo dos.');
-    const main = screen.getByRole('main');
+    const main = screen.getByRole('region', { name: 'Texto del libro' });
     main.scrollTop = 200;
     fireEvent.click(next);
     expect(main.scrollTop).toBe(0);
