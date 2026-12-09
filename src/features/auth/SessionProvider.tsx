@@ -13,6 +13,7 @@ import {
 import { getDoc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 
 import { useToast } from '@/components/ui/Toast';
+import { ROUTES } from '@/constants/routes';
 import { FAVORITE_SHOWCASE_LIMIT, SIGNUP_ROLES } from '@/constants/statuses';
 import { STORAGE_KEYS } from '@/constants/storageKeys';
 import { useAuthModal } from '@/features/auth/AuthModalProvider';
@@ -20,7 +21,7 @@ import { createSafeContext } from '@/lib/createSafeContext';
 import { getErrorMessage } from '@/lib/errors';
 import { withoutUndefined } from '@/lib/firestoreData';
 import { readJSON, writeJSON } from '@/lib/storage';
-import { auth } from '@/services/firebase';
+import { auth, clearLocalData } from '@/services/firebase';
 import { firestoreRefs } from '@/services/firestore';
 import { SignupRole, UserProfile, UserRole } from '@/types';
 
@@ -196,7 +197,12 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const logoutUser = async () => {
     await signOut(auth).catch(() => undefined);
-    showToast('Sesión cerrada correctamente.', 'info');
+    if (!navigator.onLine) {
+      showToast('Sesión cerrada correctamente.', 'info');
+      return;
+    }
+    await clearLocalData().catch(() => undefined);
+    window.location.assign(ROUTES.home);
   };
 
   const sendPasswordReset = async (email: string): Promise<boolean> => {

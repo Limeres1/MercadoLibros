@@ -119,7 +119,12 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
     const saved = await saveItem(bookId, { bookmarks: arrayUnion(bookmark) });
     if (saved) {
-      showToast(`Marcador guardado en la página ${page}.`, 'success');
+      showToast(
+        navigator.onLine
+          ? `Marcador guardado en la página ${page}.`
+          : `Marcador guardado en la página ${page}. Se sincronizará cuando vuelva la conexión.`,
+        'success',
+      );
     }
     return saved;
   };

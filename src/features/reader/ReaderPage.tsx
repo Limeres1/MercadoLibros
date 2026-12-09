@@ -608,7 +608,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
         </div>
       )}
 
-      <main ref={contentRef} className="flex-1 overflow-y-auto flex p-4 sm:p-8">
+      <section ref={contentRef} aria-label="Texto del libro" className="flex-1 overflow-y-auto flex p-4 sm:p-8">
         <div className="w-full max-w-2xl m-auto flex flex-col justify-between">
           <div
             style={{ fontSize: `${readerSettings.fontSize}px` }}
@@ -623,7 +623,7 @@ const Reader: React.FC<{ book: Book; libraryItem: LibraryItem; contentText: stri
             </div>
           </div>
         </div>
-      </main>
+      </section>
 
       <footer
         className={`px-4 sm:px-8 py-3 flex items-center justify-between border-t shadow-xs select-none ${headerThemeClasses}`}
