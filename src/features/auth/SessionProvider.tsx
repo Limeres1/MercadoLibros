@@ -218,14 +218,24 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return true;
   };
 
-  const updateUserProfile = async (data: Partial<EditableProfile>) => {
-    if (!currentUser) return;
+  const saveOwnProfile = async (userId: string, data: Partial<UserProfile>, savedMessage: string) => {
+    const write = updateDoc(firestoreRefs.user(userId), data);
+    if (!navigator.onLine) {
+      write.catch(error => showToastRef.current(getErrorMessage(error), 'error'));
+      showToast('Guardamos el cambio en este dispositivo. Se sincroniza cuando vuelva la conexión.', 'info');
+      return;
+    }
     try {
-      await updateDoc(firestoreRefs.user(currentUser.id), withoutUndefined(data));
-      showToast('Perfil actualizado con éxito.', 'success');
+      await write;
+      showToast(savedMessage, 'success');
     } catch (error) {
       showToast(getErrorMessage(error), 'error');
     }
+  };
+
+  const updateUserProfile = async (data: Partial<EditableProfile>) => {
+    if (!currentUser) return;
+    await saveOwnProfile(currentUser.id, withoutUndefined(data), 'Perfil actualizado con éxito.');
   };
 
   const updateFavoriteBookIds = async (bookIds: string[]) => {
@@ -234,14 +244,11 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       showToast(`Podés destacar hasta ${FAVORITE_SHOWCASE_LIMIT} libros en tu perfil.`, 'error');
       return;
     }
-    try {
-      await updateDoc(firestoreRefs.user(currentUser.id), {
-        favoriteBookIds: bookIds,
-      });
-      showToast('Tus libros favoritos del perfil han sido actualizados.', 'success');
-    } catch (error) {
-      showToast(getErrorMessage(error), 'error');
-    }
+    await saveOwnProfile(
+      currentUser.id,
+      { favoriteBookIds: bookIds },
+      'Actualizamos los libros favoritos de tu perfil.',
+    );
   };
 
   return (

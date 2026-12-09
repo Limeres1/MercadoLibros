@@ -1,17 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { getDoc, getDocs, limit, query, where } from 'firebase/firestore';
-import { Award, BookOpen, MapPin, UserX } from 'lucide-react';
+import { Award, BookOpen, MapPin, Share2, UserX } from 'lucide-react';
 
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ManualShareLink } from '@/components/ui/ManualShareLink';
 import { PageLoader } from '@/components/ui/PageLoader';
-import { ROUTES } from '@/constants/routes';
+import { paths, ROUTES } from '@/constants/routes';
 import { useSession } from '@/features/auth/SessionProvider';
 import { BookCard } from '@/features/catalog/BookCard';
 import { useBooksByIds } from '@/features/catalog/BooksProvider';
 import { useFavorites } from '@/features/catalog/favorites/FavoritesProvider';
 import { useLibrary } from '@/features/reader/LibraryProvider';
 import { useCart } from '@/features/shop/CartProvider';
+import { useShareLink } from '@/hooks/useShareLink';
 import { formatDate } from '@/lib/format';
 import { firestoreRefs } from '@/services/firestore';
 import { Book, UserProfile } from '@/types';
@@ -90,6 +92,14 @@ const PublicProfile: React.FC<{ profile: UserProfile; sellerBooks: Book[] }> = (
   const { addToCart, getCartQuantity } = useCart();
   const { hasPurchased } = useLibrary();
   const isOwnProfile = currentUser?.id === profile.id;
+  const { share, manualLink } = useShareLink();
+
+  const shareProfile = () =>
+    share({
+      title: profile.displayName,
+      text: `Perfil de ${profile.displayName} en Mercado Libros`,
+      url: window.location.origin + paths.userProfile(profile.id),
+    });
 
   const renderCard = (book: Book) => (
     <li key={book.id} className="flex">
@@ -125,15 +135,26 @@ const PublicProfile: React.FC<{ profile: UserProfile; sellerBooks: Book[] }> = (
           )}
           {profile.bio && <p className="max-w-prose pt-2 text-sm text-slate-700">{profile.bio}</p>}
         </div>
-        {isOwnProfile && (
-          <Link
-            to={ROUTES.profile}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-400"
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {isOwnProfile && (
+            <Link
+              to={ROUTES.profile}
+              className="inline-flex items-center rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 touch-target hover:border-slate-400"
+            >
+              Editar mi perfil
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={shareProfile}
+            className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 touch-target hover:border-slate-400"
           >
-            Editar mi perfil
-          </Link>
-        )}
+            <Share2 className="h-4 w-4" aria-hidden="true" />
+            Compartir
+          </button>
+        </div>
       </header>
+      <ManualShareLink url={manualLink} />
 
       <section aria-labelledby="vitrina" className="space-y-4">
         <h2 id="vitrina" className="flex items-center gap-2 text-lg font-bold text-slate-900">

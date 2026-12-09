@@ -8,10 +8,12 @@ import { useSession } from '@/features/auth/SessionProvider';
 import { useRequireLogin } from '@/features/auth/useRequireLogin';
 import { BookFormat } from '@/features/catalog/BookCard';
 import { useBooksByIds } from '@/features/catalog/BooksProvider';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { formatPrice } from '@/lib/format';
 import { API_ERRORS, ApiError, postApi } from '@/services/api';
 
 const REQUEST_MAX_LENGTH = 500;
+const OFFLINE_MESSAGE = 'El asistente necesita conexión a internet.';
 const EXAMPLES = [
   'Una novela corta para leer en un viaje',
   'Algo de misterio con buen ritmo',
@@ -26,6 +28,7 @@ interface Recommendation {
 export const BookRecommendations: React.FC = () => {
   const { currentUser } = useSession();
   const requireLogin = useRequireLogin();
+  const isOnline = useOnlineStatus();
   const [request, setRequest] = useState('');
   const [recommendations, setRecommendations] = useState<Recommendation[] | null>(null);
   const [isAsking, setIsAsking] = useState(false);
@@ -34,6 +37,7 @@ export const BookRecommendations: React.FC = () => {
   const { books, isLoading: areBooksLoading } = useBooksByIds(recommendations?.map(item => item.bookId) ?? []);
 
   const ask = async (text: string) => {
+    if (!isOnline) return;
     if (!requireLogin('Iniciá sesión para pedir recomendaciones al asistente.')) return;
     if (isAsking || text.trim().length < 3) return;
     setIsAsking(true);
@@ -82,7 +86,9 @@ export const BookRecommendations: React.FC = () => {
               IA
             </span>
           </span>
-          <span className="block text-sm text-slate-600">Pedile libros al asistente con inteligencia artificial</span>
+          <span className="block text-sm text-slate-600">
+            {isOnline || isExpanded ? 'Pedile libros al asistente con inteligencia artificial' : OFFLINE_MESSAGE}
+          </span>
         </span>
         <ChevronDown
           className={`h-5 w-5 shrink-0 text-violet-700 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
@@ -119,7 +125,7 @@ export const BookRecommendations: React.FC = () => {
           />
           <button
             type="submit"
-            disabled={isAsking || (Boolean(currentUser) && request.trim().length < 3)}
+            disabled={!isOnline || isAsking || (Boolean(currentUser) && request.trim().length < 3)}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 touch-target text-sm font-semibold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isAsking ? (
@@ -131,7 +137,13 @@ export const BookRecommendations: React.FC = () => {
           </button>
         </form>
 
-        {!recommendations && !isAsking && !error && (
+        {!isOnline && (
+          <p role="status" className="mt-3 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700">
+            {OFFLINE_MESSAGE} Vuelve a funcionar apenas te conectes; mientras tanto podés explorar el catálogo guardado.
+          </p>
+        )}
+
+        {isOnline && !recommendations && !isAsking && !error && (
           <div className="mt-3 flex flex-wrap gap-2 max-sm:-mx-1 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-1">
             {EXAMPLES.map(example => (
               <button

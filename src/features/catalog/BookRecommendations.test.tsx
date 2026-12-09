@@ -1,6 +1,6 @@
 import { MemoryRouter } from 'react-router';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { INITIAL_BOOKS, INITIAL_USERS } from '@/data/initialData';
 import { BookRecommendations } from '@/features/catalog/BookRecommendations';
@@ -25,6 +25,8 @@ vi.mock('@/services/api', async () => {
   return { ...actual, postApi: fake.postApi };
 });
 
+const EXAMPLE = 'Poesía latinoamericana';
+
 const renderPanel = () =>
   render(
     <MemoryRouter>
@@ -32,7 +34,33 @@ const renderPanel = () =>
     </MemoryRouter>,
   );
 
+const setOnline = (isOnline: boolean) => {
+  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(isOnline);
+  act(() => {
+    window.dispatchEvent(new Event(isOnline ? 'online' : 'offline'));
+  });
+};
+
 describe('BookRecommendations', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('offline: disables the request, explains why and recovers when the connection returns', async () => {
+    renderPanel();
+    fireEvent.change(screen.getByLabelText('Qué te gustaría leer'), { target: { value: 'misterio' } });
+    setOnline(false);
+    const send = screen.getByRole('button', { name: 'Recomendarme' });
+    expect(send).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('El asistente necesita conexión a internet.');
+    expect(screen.queryByRole('button', { name: EXAMPLE })).toBeNull();
+    await act(async () => fireEvent.submit(send.closest('form')!));
+    expect(fake.postApi).not.toHaveBeenCalled();
+
+    setOnline(true);
+    expect(send).toBeEnabled();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('button', { name: EXAMPLE })).toBeInTheDocument();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     fake.currentUser = INITIAL_USERS[2];
