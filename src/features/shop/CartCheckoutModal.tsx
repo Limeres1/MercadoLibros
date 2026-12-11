@@ -116,7 +116,15 @@ const CartCheckoutDialog: React.FC = () => {
                 key={item.book.id}
                 className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 max-sm:flex-wrap"
               >
-                <img src={item.book.coverUrl} alt="" className="h-16 w-12 rounded object-cover" />
+                <img
+                  src={item.book.coverUrl}
+                  alt=""
+                  width={120}
+                  height={180}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-16 w-12 rounded object-cover"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-slate-900">{item.book.title}</p>
                   <p className="truncate text-xs text-slate-500">
