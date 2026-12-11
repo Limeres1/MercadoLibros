@@ -13,6 +13,13 @@ Marketplace de libros: los lectores compran libros digitales e impresos y leen l
 | Vendedor      | Publicar libros con portada, archivo EPUB/TXT y muestra; borradores y envío a revisión; motivo de rechazo; editar y retirar de la venta (los compradores lo conservan); sinopsis, género y palabras clave propuestos por IA; ventas e ingresos por período.                                                                                |
 | Administrador | Aprobar o rechazar publicaciones con motivo, resolver denuncias (desestimar, retirar el libro o eliminar la reseña), buscar libros y usuarios, bloquear y desbloquear usuarios con motivo y consultar el registro de auditoría.                                                                                                            |
 
+## PWA y app de Android
+
+- **Instalar:** En Chrome, usá el botón «Instalar app» del pie de página, el menú o el perfil; también podés elegir «Instalar app» en el menú del navegador. En Android, instalá el APK.
+- **Sin conexión:** Podés abrir la app y consultar el catálogo, la biblioteca, los pedidos y los favoritos que ya visitaste, además de los libros descargados en el lector. Necesitás internet para pagar, publicar, usar la IA y hacer el primer ingreso.
+- **Cómo está hecho:** `vite-plugin-pwa` genera el manifest y el service worker, que precachea el build y usa `index.html` como respaldo de navegación. Firestore mantiene una caché local persistente para consultar datos sin conexión.
+- **APK:** PWABuilder lo generó como Trusted Web Activity (TWA). `public/.well-known/assetlinks.json` vincula el paquete `app.vercel.mercado_libros.twa` con el dominio de producción. El APK no contiene el código de la app: abre la URL de producción, así que cada deploy llega automáticamente a la app instalada.
+
 ## Stack
 
 React 19 · TypeScript · Vite · Tailwind CSS 4 · React Router 7 · Firebase (Auth, Firestore, Admin SDK) · Gemini (Google AI Studio) · Mercado Pago · Funciones serverless de Vercel · Vitest
