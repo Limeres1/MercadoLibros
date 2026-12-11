@@ -23,6 +23,7 @@ export const BookFormat: React.FC<{ book: Book; className?: string }> = ({ book,
 
 interface BookCardProps {
   book: Book;
+  loading?: 'eager' | 'lazy';
   cartQuantity: number;
   isOwned: boolean;
   isFavorite: boolean;
@@ -32,6 +33,7 @@ interface BookCardProps {
 
 export const BookCard: React.FC<BookCardProps> = ({
   book,
+  loading = 'lazy',
   cartQuantity,
   isOwned,
   isFavorite,
@@ -49,7 +51,15 @@ export const BookCard: React.FC<BookCardProps> = ({
         tabIndex={-1}
         className="relative block aspect-2/3 overflow-hidden rounded-r-md rounded-l-sm bg-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.12),0_8px_20px_-8px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5 transition-shadow duration-200 group-hover:shadow-[0_2px_4px_rgba(15,23,42,0.12),0_16px_32px_-12px_rgba(15,23,42,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
       >
-        <img src={book.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+        <img
+          src={book.coverUrl}
+          alt=""
+          width={200}
+          height={300}
+          loading={loading}
+          decoding="async"
+          className="h-full w-full object-cover"
+        />
         <span
           aria-hidden="true"
           className="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-black/30 via-black/10 to-transparent"

@@ -182,7 +182,15 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
     <li className={`rounded-xl border p-4 ${isOwn ? 'border-amber-300 bg-amber-50/50' : 'border-slate-200 bg-white'}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <img src={review.userPhoto || DEFAULT_AVATAR} alt="" className="h-9 w-9 rounded-full object-cover" />
+          <img
+            src={review.userPhoto || DEFAULT_AVATAR}
+            alt=""
+            width={100}
+            height={100}
+            loading="lazy"
+            decoding="async"
+            className="h-9 w-9 rounded-full object-cover"
+          />
           <div>
             <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <Link

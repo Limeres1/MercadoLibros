@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router';
 import {
   BookMarked,
@@ -21,10 +21,13 @@ import { InstallAppButton } from '@/components/layout/InstallAppButton';
 import { ROUTES, SEARCH_PARAM } from '@/constants/routes';
 import { useAuthModal } from '@/features/auth/AuthModalProvider';
 import { useSession } from '@/features/auth/SessionProvider';
-import { BarcodeScannerModal } from '@/features/catalog/BarcodeScannerModal';
 import { useFavorites } from '@/features/catalog/favorites/FavoritesProvider';
 import { useReports } from '@/features/catalog/reports/ReportsProvider';
 import { useCart } from '@/features/shop/CartProvider';
+
+const BarcodeScannerModal = lazy(() =>
+  import('@/features/catalog/BarcodeScannerModal').then(module => ({ default: module.BarcodeScannerModal })),
+);
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `px-2.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 relative whitespace-nowrap ${
@@ -210,6 +213,9 @@ export const Navbar: React.FC = () => {
                       'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80'
                     }
                     alt=""
+                    width={100}
+                    height={100}
+                    decoding="async"
                     className="w-7 h-7 rounded-full object-cover ring-2 ring-amber-500/30"
                   />
                   <span className="text-xs font-semibold text-slate-800 max-w-[96px] truncate hidden sm:max-lg:inline min-[1360px]:inline">
@@ -328,7 +334,11 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {isScannerOpen && <BarcodeScannerModal onClose={() => setIsScannerOpen(false)} />}
+      {isScannerOpen && (
+        <Suspense fallback={null}>
+          <BarcodeScannerModal onClose={() => setIsScannerOpen(false)} />
+        </Suspense>
+      )}
     </header>
   );
 };
