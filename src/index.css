@@ -1,3 +1,6 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/lora';
+@import '@fontsource-variable/lora/wght-italic.css';
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
@@ -23,7 +26,7 @@
 @layer base {
   body {
     font-family:
-      'Plus Jakarta Sans',
+      'Plus Jakarta Sans Variable',
       system-ui,
       -apple-system,
       sans-serif;
@@ -78,12 +81,12 @@
 }
 
 .font-serif {
-  font-family: 'Lora', Georgia, Cambria, serif;
+  font-family: 'Lora Variable', Georgia, Cambria, serif;
 }
 
 .font-sans {
   font-family:
-    'Plus Jakarta Sans',
+    'Plus Jakarta Sans Variable',
     system-ui,
     -apple-system,
     sans-serif;

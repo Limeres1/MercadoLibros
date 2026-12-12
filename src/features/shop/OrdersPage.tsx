@@ -193,7 +193,15 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, isHighlighted, isSyncing, 
           <li key={item.bookId} className="flex items-center justify-between gap-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
               {item.coverUrl ? (
-                <img src={item.coverUrl} alt="" className="h-14 w-10 shrink-0 rounded bg-slate-200 object-cover" />
+                <img
+                  src={item.coverUrl}
+                  alt=""
+                  width={120}
+                  height={180}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-14 w-10 shrink-0 rounded bg-slate-200 object-cover"
+                />
               ) : (
                 <span aria-hidden="true" className="h-14 w-10 shrink-0 rounded bg-slate-200" />
               )}

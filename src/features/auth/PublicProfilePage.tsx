@@ -120,6 +120,9 @@ const PublicProfile: React.FC<{ profile: UserProfile; sellerBooks: Book[] }> = (
         <img
           src={profile.photoURL || DEFAULT_AVATAR}
           alt=""
+          width={100}
+          height={100}
+          decoding="async"
           className="h-24 w-24 rounded-full object-cover ring-4 ring-amber-500/20"
         />
         <div className="min-w-0 flex-1 space-y-1">

@@ -159,7 +159,15 @@ const BookDetail: React.FC<{ book: Book }> = ({ book }) => {
       <article className="grid gap-8 md:grid-cols-[minmax(0,280px)_1fr] md:gap-12">
         <div className="mx-auto w-full max-w-[280px] space-y-3">
           <div className="relative aspect-2/3 overflow-hidden rounded-r-lg rounded-l-sm bg-slate-200 shadow-[0_2px_4px_rgba(15,23,42,0.12),0_24px_48px_-16px_rgba(15,23,42,0.5)] ring-1 ring-slate-900/5">
-            <img src={book.coverUrl} alt={`Portada de ${book.title}`} className="h-full w-full object-cover" />
+            <img
+              src={book.coverUrl}
+              alt={`Portada de ${book.title}`}
+              width={400}
+              height={600}
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
             <span
               aria-hidden="true"
               className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/30 via-black/10 to-transparent"

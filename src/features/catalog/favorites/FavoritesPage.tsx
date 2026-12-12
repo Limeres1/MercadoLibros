@@ -85,6 +85,10 @@ export const FavoritesPage: React.FC = () => {
                 <img
                   src={book.coverUrl}
                   alt={book.title}
+                  width={300}
+                  height={400}
+                  loading="lazy"
+                  decoding="async"
                   onClick={() => navigate(paths.book(book.id))}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />

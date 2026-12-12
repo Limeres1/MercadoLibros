@@ -542,7 +542,14 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
             <div className="flex flex-wrap sm:flex-nowrap gap-4 items-start">
               <div className="w-20 h-28 rounded-xl border border-slate-200 overflow-hidden shrink-0 bg-slate-200">
                 {coverUrl && (
-                  <img src={coverUrl} alt="Vista previa de la portada" className="w-full h-full object-cover" />
+                  <img
+                    src={coverUrl}
+                    alt="Vista previa de la portada"
+                    width={160}
+                    height={240}
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
                 )}
               </div>
               <div className="flex-1 min-w-0 space-y-2">
@@ -569,7 +576,15 @@ export const CreateBookModal: React.FC<CreateBookModalProps> = ({ bookToEdit, on
                       }}
                       className="w-6 h-8 touch-target rounded border border-slate-200 overflow-hidden hover:ring-2 hover:ring-emerald-500 aria-pressed:ring-2 aria-pressed:ring-emerald-600"
                     >
-                      <img src={cover} alt="" className="w-full h-full object-cover" />
+                      <img
+                        src={cover}
+                        alt=""
+                        width={60}
+                        height={90}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover"
+                      />
                     </button>
                   ))}
                 </div>

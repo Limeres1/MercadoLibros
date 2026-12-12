@@ -130,6 +130,9 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
                   'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80'
                 }
                 alt={displayName}
+                width={100}
+                height={100}
+                decoding="async"
                 className="w-16 h-16 rounded-full object-cover ring-4 ring-amber-500/20 shadow-md"
               />
               <div className="flex-1 w-full space-y-2">
@@ -341,7 +344,15 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
                       onClick={() => handleAddFavoriteBook(book.id)}
                       className="w-full text-left p-2 bg-white hover:bg-amber-100/70 border border-amber-100 rounded-xl flex items-center gap-3 transition-colors group"
                     >
-                      <img src={book.coverUrl} alt={book.title} className="w-8 h-10 object-cover rounded shadow-2xs" />
+                      <img
+                        src={book.coverUrl}
+                        alt={book.title}
+                        width={80}
+                        height={120}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-8 h-10 object-cover rounded shadow-2xs"
+                      />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-slate-800 group-hover:text-amber-900 truncate">
                           {book.title}
@@ -392,6 +403,10 @@ const ProfileForm: React.FC<{ currentUser: UserProfile }> = ({ currentUser }) =>
                         <img
                           src={book.coverUrl}
                           alt=""
+                          width={140}
+                          height={210}
+                          loading="lazy"
+                          decoding="async"
                           className="w-14 h-20 object-cover rounded-md shadow-xs mb-2 border border-slate-200"
                         />
                         <p className="text-xs font-bold text-slate-900 line-clamp-1 w-full">{book.title}</p>

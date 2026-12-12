@@ -14,6 +14,8 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-mercadolibros 'vitest run --project rules'"
   },
   "dependencies": {
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
@@ -25,7 +27,6 @@
     "jose": "^6.2.13",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.546.0",
-    "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "react-icons": "^5.7.0",

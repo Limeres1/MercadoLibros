@@ -89,6 +89,10 @@ export const LibraryPage: React.FC = () => {
                   <img
                     src={item.coverUrl}
                     alt={item.title}
+                    width={160}
+                    height={240}
+                    loading="lazy"
+                    decoding="async"
                     className="w-20 h-28 object-cover rounded-xl shadow-xs border border-slate-200 shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
                     onClick={() => handleOpenReader(item)}
                   />

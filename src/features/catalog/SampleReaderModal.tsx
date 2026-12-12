@@ -43,6 +43,10 @@ export const SampleReaderModal: React.FC<SampleReaderModalProps> = ({ book, onCl
           <img
             src={book.coverUrl}
             alt={book.title}
+            width={160}
+            height={240}
+            loading="lazy"
+            decoding="async"
             className="w-10 h-14 object-cover rounded shadow-xs border border-amber-900/20"
           />
           <div className="min-w-0">

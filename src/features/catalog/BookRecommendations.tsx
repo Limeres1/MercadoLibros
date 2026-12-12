@@ -190,6 +190,10 @@ export const BookRecommendations: React.FC = () => {
                       <img
                         src={book.coverUrl}
                         alt=""
+                        width={160}
+                        height={240}
+                        loading="lazy"
+                        decoding="async"
                         className="h-24 w-16 shrink-0 rounded bg-slate-200 object-cover ring-1 ring-slate-900/5"
                       />
                       <span className="min-w-0">
