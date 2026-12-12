@@ -40,6 +40,10 @@ export const ReviewQueue: React.FC<{ books: Book[] }> = ({ books }) => {
                 <img
                   src={book.coverUrl}
                   alt=""
+                  width={140}
+                  height={210}
+                  loading="lazy"
+                  decoding="async"
                   className="h-20 w-14 shrink-0 rounded-lg border border-slate-200 bg-slate-200 object-cover"
                 />
                 <div className="min-w-0 space-y-0.5">

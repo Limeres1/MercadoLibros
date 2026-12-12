@@ -227,10 +227,11 @@ export const CatalogPage: React.FC = () => {
             />
           ) : (
             <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 xl:grid-cols-4">
-              {results.map(book => (
+              {results.map((book, index) => (
                 <li key={book.id} className="flex">
                   <BookCard
                     book={book}
+                    loading={index === 0 ? 'eager' : 'lazy'}
                     cartQuantity={getCartQuantity(book.id)}
                     isOwned={hasPurchased(book.id)}
                     isFavorite={isFavorite(book.id)}

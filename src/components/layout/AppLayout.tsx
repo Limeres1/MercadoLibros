@@ -6,11 +6,17 @@ import { Navbar } from '@/components/layout/Navbar';
 import { OfflineBanner } from '@/components/layout/OfflineBanner';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { PageLoader } from '@/components/ui/PageLoader';
-import { AuthModal } from '@/features/auth/AuthModal';
-import { CartCheckoutModal } from '@/features/shop/CartCheckoutModal';
+import { useAuthModal } from '@/features/auth/AuthModalProvider';
+import { useCart } from '@/features/shop/CartProvider';
+import { lazyPage } from '@/lib/lazyPage';
+
+const AuthModal = lazyPage(() => import('@/features/auth/AuthModal'), 'AuthModal');
+const CartCheckoutModal = lazyPage(() => import('@/features/shop/CartCheckoutModal'), 'CartCheckoutModal');
 
 export const AppLayout: React.FC = () => {
   const { pathname } = useLocation();
+  const { isAuthOpen } = useAuthModal();
+  const { isCartOpen } = useCart();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -28,8 +34,16 @@ export const AppLayout: React.FC = () => {
         </ErrorBoundary>
       </main>
       <Footer />
-      <AuthModal />
-      <CartCheckoutModal />
+      {isAuthOpen && (
+        <Suspense fallback={null}>
+          <AuthModal />
+        </Suspense>
+      )}
+      {isCartOpen && (
+        <Suspense fallback={null}>
+          <CartCheckoutModal />
+        </Suspense>
+      )}
     </div>
   );
 };
